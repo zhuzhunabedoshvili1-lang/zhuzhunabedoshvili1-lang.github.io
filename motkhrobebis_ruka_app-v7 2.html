@@ -1,0 +1,3460 @@
+<!DOCTYPE html>
+<html lang="ka">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>მოთხრობების რუკა v3.4 — ინტერაქტიული საკითხავი აპლიკაცია (I–IV კლასები)</title>
+  <style>
+    :root {
+      --bg-sky: #e0f2fe;
+      --bg-meadow: #dcfce7;
+      --bg-sand: #fef9c3;
+      --card-bg: #ffffff;
+      --ink-main: #0f172a;
+      --ink-muted: #334155;
+      --border-soft: #cbd5e1;
+      --accent-blue: #0284c7;
+      --accent-green: #16a34a;
+      --accent-amber: #d97706;
+      --accent-purple: #7c3aed;
+      --accent-rose: #e11d48;
+      --accent-teal: #0d9488;
+      --font-size-story: 21px;
+      --radius-lg: 24px;
+      --radius-md: 16px;
+      --shadow-card: 0 8px 22px rgba(15, 23, 42, 0.08);
+      --shadow-float: 0 14px 32px rgba(2, 132, 199, 0.16);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: "Noto Sans Georgian", "Sylfaen", "DejaVu Sans", "Segoe UI", sans-serif;
+      background: radial-gradient(circle at top left, #e0f2fe 0%, #fefce8 45%, #dcfce7 100%);
+      color: var(--ink-main);
+      min-height: 100vh;
+      line-height: 1.55;
+      font-size: 16px;
+    }
+
+    button, input, select, textarea { font-family: inherit; }
+
+    button {
+      cursor: pointer;
+      border: none;
+      transition: transform 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
+    }
+
+    button:hover { transform: translateY(-1px); }
+    button:active { transform: scale(0.98); }
+
+    button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
+      outline: 3px solid var(--accent-blue);
+      outline-offset: 2px;
+    }
+
+    /* Top Bar */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(8px);
+      border-bottom: 3px solid #7dd3fc;
+      padding: 10px 18px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .brand-group { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+
+    .brand-logo {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: linear-gradient(135deg, #e0f2fe, #fef08a);
+      border: 2px solid #0284c7;
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-weight: 900;
+      font-size: 17px;
+      color: #0369a1;
+    }
+
+    .student-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: #dcfce7;
+      border: 2px solid #22c55e;
+      color: #14532d;
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-weight: 800;
+      font-size: 14px;
+    }
+
+    .nav-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+
+    .btn-nav {
+      background: #f1f5f9;
+      color: var(--ink-main);
+      border: 2px solid #cbd5e1;
+      padding: 8px 14px;
+      border-radius: 12px;
+      font-weight: 700;
+      font-size: 14px;
+      min-height: 40px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn-nav:hover { background: #e2e8f0; }
+    .btn-nav.active { background: var(--accent-blue); color: #ffffff; border-color: var(--accent-blue); }
+
+    .btn-primary {
+      background: linear-gradient(180deg, #0ea5e9, #0284c7);
+      color: #ffffff;
+      padding: 10px 18px;
+      border-radius: 14px;
+      font-weight: 800;
+      font-size: 15px;
+      min-height: 44px;
+      box-shadow: 0 4px 12px rgba(2, 132, 199, 0.25);
+    }
+
+    .btn-primary:hover { background: linear-gradient(180deg, #0284c7, #0369a1); }
+
+    .btn-success {
+      background: linear-gradient(180deg, #22c55e, #16a34a);
+      color: #ffffff;
+      padding: 10px 18px;
+      border-radius: 14px;
+      font-weight: 800;
+      font-size: 15px;
+      min-height: 44px;
+    }
+
+    .btn-secondary {
+      background: #ffffff;
+      color: var(--ink-main);
+      border: 2px solid #94a3b8;
+      padding: 9px 16px;
+      border-radius: 14px;
+      font-weight: 700;
+      font-size: 14px;
+      min-height: 42px;
+    }
+
+    .btn-secondary:hover { background: #f8fafc; }
+
+    .btn-danger-soft {
+      background: #fff1f2;
+      color: #9f1239;
+      border: 2px solid #fda4af;
+      padding: 8px 14px;
+      border-radius: 12px;
+      font-weight: 700;
+      font-size: 13px;
+      min-height: 38px;
+    }
+
+    .container { max-width: 1240px; margin: 0 auto; padding: 18px 18px 64px; }
+    .view { display: none; animation: fadeIn 0.22s ease; }
+    .view.active { display: block; }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Profile Card */
+    .login-hero {
+      background: var(--card-bg);
+      border: 3px solid #7dd3fc;
+      border-radius: var(--radius-lg);
+      padding: 28px;
+      box-shadow: var(--shadow-card);
+      max-width: 800px;
+      margin: 12px auto 24px;
+    }
+
+    .login-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
+      margin: 18px 0;
+    }
+
+    .form-field { display: flex; flex-direction: column; gap: 6px; }
+    .form-field label { font-weight: 800; font-size: 15px; color: var(--ink-main); }
+    .form-field input, .form-field select, .form-field textarea {
+      border: 2px solid #94a3b8;
+      border-radius: 12px;
+      padding: 10px 14px;
+      font-size: 15px;
+      background: #ffffff;
+      color: var(--ink-main);
+    }
+
+    .saved-profiles-box { margin-top: 22px; padding-top: 18px; border-top: 2px dashed #cbd5e1; }
+    .profile-chips { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 10px; }
+    .profile-chip {
+      background: #f8fafc;
+      border: 2px solid #cbd5e1;
+      border-radius: 14px;
+      padding: 10px 14px;
+      font-weight: 700;
+      font-size: 14px;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* Filter Bar */
+    .filter-panel {
+      background: var(--card-bg);
+      border: 2px solid #bae6fd;
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+      box-shadow: var(--shadow-card);
+      margin-bottom: 18px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 12px;
+      align-items: end;
+    }
+
+    /* REAL ILLUSTRATED TREASURE / ADVENTURE MAP */
+    .treasure-map-canvas {
+      position: relative;
+      background:
+        radial-gradient(circle at 18% 22%, rgba(254, 240, 138, 0.7) 0%, transparent 28%),
+        radial-gradient(circle at 82% 25%, rgba(186, 230, 253, 0.85) 0%, transparent 32%),
+        radial-gradient(circle at 50% 82%, rgba(187, 247, 208, 0.75) 0%, transparent 38%),
+        linear-gradient(165deg, #e0f7ff 0%, #f1fdf4 52%, #fffbeb 100%);
+      border: 5px solid #0284c7;
+      border-radius: 30px;
+      padding: 20px;
+      box-shadow: var(--shadow-float);
+      overflow: hidden;
+    }
+
+    .map-top-banner {
+      position: relative;
+      z-index: 3;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      background: rgba(255, 255, 255, 0.94);
+      border: 2px solid #38bdf8;
+      border-radius: 18px;
+      padding: 12px 18px;
+      margin-bottom: 16px;
+    }
+
+    .map-trail-svg {
+      position: absolute;
+      inset: 90px 20px 20px 20px;
+      width: calc(100% - 40px);
+      height: calc(100% - 110px);
+      z-index: 1;
+      pointer-events: none;
+    }
+
+    .map-nodes-grid {
+      position: relative;
+      z-index: 2;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 18px;
+    }
+
+    .map-world-node {
+      background: rgba(255, 255, 255, 0.97);
+      border-radius: 24px;
+      padding: 16px;
+      border: 3px solid #94a3b8;
+      box-shadow: 0 8px 20px rgba(15, 23, 42, 0.1);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .map-world-node[data-world="castle"] { border-color: #a855f7; background: linear-gradient(180deg, #f3e8ff 0%, #ffffff 42%); }
+    .map-world-node[data-world="forest"] { border-color: #16a34a; background: linear-gradient(180deg, #dcfce7 0%, #ffffff 42%); }
+    .map-world-node[data-world="island"] { border-color: #0284c7; background: linear-gradient(180deg, #e0f2fe 0%, #ffffff 42%); }
+    .map-world-node[data-world="friendship"] { border-color: #e11d48; background: linear-gradient(180deg, #ffe4e6 0%, #ffffff 42%); }
+    .map-world-node[data-world="galaxy"] { border-color: #4f46e5; background: linear-gradient(180deg, #e0e7ff 0%, #ffffff 42%); }
+    .map-world-node[data-world="labyrinth"] { border-color: #d97706; background: linear-gradient(180deg, #fef3c7 0%, #ffffff 42%); }
+
+    .map-world-node.selected-node {
+      box-shadow: 0 0 0 4px rgba(2, 132, 199, 0.35), 0 14px 28px rgba(15, 23, 42, 0.16);
+    }
+
+    .world-scene-box {
+      width: 100%;
+      height: 112px;
+      border-radius: 18px;
+      overflow: hidden;
+      border: 2px solid #e2e8f0;
+      background: #f8fafc;
+    }
+
+    .world-scene-box svg { width: 100%; height: 100%; display: block; }
+
+    .mini-pins-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 6px;
+    }
+
+    .mini-pin-chip {
+      font-size: 12px;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: #f1f5f9;
+      border: 1px solid #cbd5e1;
+      color: #0f172a;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .mini-pin-chip.done {
+      background: #dcfce7;
+      border-color: #22c55e;
+      color: #14532d;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 12px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #0ea5e9, #22c55e);
+      border-radius: 999px;
+      transition: width 0.3s ease;
+    }
+
+    /* Stories Grid */
+    .stories-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 16px;
+      margin-top: 14px;
+    }
+
+    .story-card {
+      background: var(--card-bg);
+      border: 2px solid var(--border-soft);
+      border-radius: 22px;
+      padding: 16px;
+      box-shadow: var(--shadow-card);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .story-card.is-read { border-color: #22c55e; background: #f9fffb; }
+
+    .story-card-art {
+      width: 100%;
+      height: 118px;
+      border-radius: 16px;
+      overflow: hidden;
+      border: 2px solid #e2e8f0;
+      margin-bottom: 10px;
+      background: #f8fafc;
+    }
+
+    .story-card-art svg { width: 100%; height: 100%; display: block; }
+
+    .meta-badges { display: flex; flex-wrap: wrap; gap: 6px; }
+
+    .badge {
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 800;
+      background: #f1f5f9;
+      color: #1e293b;
+    }
+
+    .badge-grade { background: #dbeafe; color: #1e40af; }
+    .badge-genre { background: #fae8ff; color: #7e22ce; }
+    .badge-done { background: #dcfce7; color: #166534; }
+    .badge-unread { background: #fef9c3; color: #854d0e; }
+
+    /* Story Reader */
+    .reader-box {
+      background: var(--card-bg);
+      border: 3px solid #7dd3fc;
+      border-radius: var(--radius-lg);
+      padding: 24px;
+      box-shadow: var(--shadow-card);
+      margin-bottom: 20px;
+    }
+
+    .story-hero-art {
+      width: 180px;
+      height: 132px;
+      flex-shrink: 0;
+      border-radius: 20px;
+      border: 2px solid #cbd5e1;
+      overflow: hidden;
+      background: #f8fafc;
+    }
+
+    .story-hero-art svg { width: 100%; height: 100%; display: block; }
+
+    .reader-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: 12px;
+      background: #f0f9ff;
+      border: 2px solid #bae6fd;
+      border-radius: 16px;
+      margin: 14px 0 12px;
+      align-items: center;
+    }
+
+    .story-text-area {
+      font-size: var(--font-size-story);
+      line-height: 1.8;
+      color: var(--ink-main);
+      background: #fffdf7;
+      border: 2px solid #fde047;
+      border-radius: 20px;
+      padding: 22px;
+    }
+
+    .story-paragraph { margin: 0 0 14px; }
+    .story-paragraph:last-child { margin-bottom: 0; }
+
+    .glossary-box {
+      margin-top: 18px;
+      background: #eff6ff;
+      border: 2px solid #93c5fd;
+      border-radius: 16px;
+      padding: 14px 18px;
+    }
+
+    .glossary-item { margin: 6px 0; font-size: 15px; }
+
+    /* Tasks */
+    .tasks-box {
+      background: var(--card-bg);
+      border: 3px solid #c4b5fd;
+      border-radius: var(--radius-lg);
+      padding: 24px;
+      box-shadow: var(--shadow-card);
+    }
+
+    .task-card {
+      border: 2px solid #e2e8f0;
+      border-radius: 18px;
+      padding: 18px;
+      margin-bottom: 16px;
+      background: #ffffff;
+    }
+
+    .task-card.solved { border-color: #22c55e; background: #f7fef9; }
+
+    .task-type-pill {
+      display: inline-block;
+      background: #ede9fe;
+      color: #5b21b6;
+      border: 1px solid #c4b5fd;
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 800;
+      margin-bottom: 8px;
+    }
+
+    .option-list { display: flex; flex-direction: column; gap: 8px; margin: 12px 0; }
+
+    .option-btn {
+      text-align: left;
+      background: #f8fafc;
+      border: 2px solid #cbd5e1;
+      border-radius: 12px;
+      padding: 11px 14px;
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--ink-main);
+      min-height: 44px;
+    }
+
+    .option-btn:hover { background: #eff6ff; border-color: #38bdf8; }
+    .option-btn.selected { background: #dbeafe; border-color: #0284c7; }
+
+    .feedback-banner {
+      margin-top: 10px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      font-weight: 700;
+      font-size: 15px;
+    }
+
+    .feedback-hint { background: #fffbeb; color: #92400e; border: 2px solid #fcd34d; }
+    .feedback-success { background: #dcfce7; color: #14532d; border: 2px solid #22c55e; }
+    .feedback-reveal { background: #eff6ff; color: #1e3a8a; border: 2px solid #60a5fa; }
+
+    /* Passport & Teacher */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 14px;
+      margin: 16px 0;
+    }
+
+    .stat-card {
+      background: var(--card-bg);
+      border: 2px solid #bae6fd;
+      border-radius: 18px;
+      padding: 16px;
+      text-align: center;
+      box-shadow: var(--shadow-card);
+    }
+
+    .stat-num { font-size: 28px; font-weight: 900; color: var(--accent-blue); }
+
+    .badges-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+      margin-top: 12px;
+    }
+
+    .badge-item {
+      border: 2px solid #e2e8f0;
+      border-radius: 16px;
+      padding: 14px;
+      background: #f8fafc;
+      opacity: 0.65;
+    }
+
+    .badge-item.unlocked {
+      background: #fffbeb;
+      border-color: #f59e0b;
+      opacity: 1;
+      box-shadow: 0 4px 14px rgba(245, 158, 11, 0.16);
+    }
+
+    .teacher-table-wrap {
+      overflow-x: auto;
+      background: var(--card-bg);
+      border: 2px solid var(--border-soft);
+      border-radius: 18px;
+      padding: 12px;
+      box-shadow: var(--shadow-card);
+    }
+
+    table { width: 100%; border-collapse: collapse; font-size: 14px; }
+    th, td { border-bottom: 1px solid #e2e8f0; padding: 10px; text-align: left; }
+    th { background: #f1f5f9; font-weight: 800; }
+
+    /* Modal */
+    .celebration-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      z-index: 90;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .celebration-overlay.open { display: flex; }
+
+    .celebration-card {
+      background: #ffffff;
+      border: 4px solid #f59e0b;
+      border-radius: 26px;
+      padding: 28px;
+      max-width: 540px;
+      width: 100%;
+      text-align: center;
+      box-shadow: var(--shadow-float);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .confetti-dot {
+      position: absolute;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      animation: popConfetti 1.6s ease-out forwards;
+    }
+
+    @keyframes popConfetti {
+      0% { transform: translateY(0) scale(1); opacity: 1; }
+      100% { transform: translateY(-90px) scale(1.6); opacity: 0; }
+    }
+
+    @media print {
+      .topbar, .no-print { display: none !important; }
+      body { background: #ffffff; }
+      .view { display: block !important; }
+    }
+  
+    .story-card-art { height: 158px; border: 2px solid #dbeafe; background: linear-gradient(145deg,#f8fbff,#fffdf2); }
+    .story-card-art svg { width:100%; height:100%; object-fit:cover; }
+    .story-hero-art { width: min(100%, 280px); height: 150px; border-color:#bfdbfe; box-shadow:0 8px 20px rgba(59,130,246,.10); }
+    .story-source-note { margin:10px 0 0; padding:10px 12px; border-left:4px solid #e5a12b; border-radius:10px; background:#fff8e8; color:#694b13; font-size:13px; line-height:1.55; }
+    .badge-source { background:#fff4d6; color:#80520b; }
+    .story-card { border-color:#d7e5f4; box-shadow:0 8px 24px rgba(42,79,120,.09); }
+    .story-card:hover { border-color:#93c5fd; box-shadow:0 12px 28px rgba(42,79,120,.14); }
+    @media (max-width:600px) { .story-card-art { height:142px; } .story-hero-art { width:100%; height:150px; } }
+
+    /* Prediction Gate & Blurred Continuation */
+    .story-paragraph.blurred-locked {
+      filter: blur(6px);
+      user-select: none;
+      pointer-events: none;
+      opacity: 0.45;
+      transition: filter 0.3s ease, opacity 0.3s ease;
+    }
+
+    .prediction-gate-card {
+      margin: 18px 0;
+      padding: 20px;
+      border-radius: 20px;
+      background: linear-gradient(135deg, #f5f3ff 0%, #eff6ff 55%, #fefce8 100%);
+      border: 3px solid #8b5cf6;
+      box-shadow: 0 10px 24px rgba(124, 58, 237, 0.14);
+      font-size: 16px;
+      line-height: 1.55;
+    }
+
+    .prediction-options-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin: 12px 0;
+    }
+
+    .prediction-opt-btn {
+      text-align: left;
+      background: #ffffff;
+      border: 2px solid #c4b5fd;
+      border-radius: 12px;
+      padding: 10px 14px;
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--ink-main);
+    }
+
+    .prediction-opt-btn:hover {
+      background: #ede9fe;
+      border-color: #7c3aed;
+    }
+
+    .prediction-opt-btn.selected {
+      background: #ddd6fe;
+      border-color: #6d28d9;
+      box-shadow: 0 0 0 2px rgba(109, 40, 217, 0.2);
+    }
+
+    .prediction-custom-input {
+      width: 100%;
+      border: 2px solid #c4b5fd;
+      border-radius: 12px;
+      padding: 10px 14px;
+      font-size: 15px;
+      margin-top: 6px;
+      background: #ffffff;
+    }
+
+    .prediction-saved-banner {
+      margin: 14px 0 18px;
+      padding: 14px 16px;
+      border-radius: 16px;
+      background: #f5f3ff;
+      border: 2px dashed #8b5cf6;
+      color: #4c1d95;
+      font-size: 15px;
+      line-height: 1.5;
+    }
+
+    .tasks-locked-notice {
+      padding: 20px;
+      border-radius: 18px;
+      background: #fffbeb;
+      border: 2px dashed #f59e0b;
+      color: #92400e;
+      font-weight: 700;
+      text-align: center;
+      font-size: 16px;
+    }
+
+</style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand-group">
+      <div class="brand-logo" role="button" tabindex="0" onclick="navigateTo('map')" onkeydown="if(event.key==='Enter')navigateTo('map')">
+        <span>🗺️</span>
+        <span>მოთხრობების რუკა v3.4</span>
+      </div>
+      <div id="activeStudentBadge" class="student-pill">👤 მოსწავლე არ არის არჩეული</div>
+    </div>
+
+    <nav class="nav-actions" aria-label="მთავარი ნავიგაცია">
+      <button class="btn-nav" id="nav-profile" onclick="navigateTo('profile')">🎒 შესვლა / პროფილი</button>
+      <button class="btn-nav active" id="nav-map" onclick="navigateTo('map')">🗺️ რუკა</button>
+      <button class="btn-nav" id="nav-passport" onclick="navigateTo('passport')">🏅 პასპორტი</button>
+      <button class="btn-nav" id="nav-teacher" onclick="navigateTo('teacher')">👩‍🏫 მასწავლებელი</button>
+      <button class="btn-nav" id="btnFullscreen" onclick="toggleFullscreen()">⛶ სრული ეკრანი</button>
+    </nav>
+  </header>
+
+  <main class="container">
+    <!-- 1. PROFILE VIEW -->
+    <section id="view-profile" class="view">
+      <div class="login-hero">
+        <h1 style="margin:0 0 8px; font-size:26px;">👋 კეთილი იყოს შენი მობრძანება „მოთხრობების რუკაზე“!</h1>
+        <p style="margin:0; color:var(--ink-muted); font-size:16px;">
+          ჩაწერე შენი სახელი და აირჩიე კლასი, რომ გახსნა რუკა, წაიკითხო სრული მოთხრობები, მოუსმინო ხმოვან ვერსიას და შეასრულო დავალებები.
+        </p>
+
+        <form id="studentLoginForm" onsubmit="handleStudentLogin(event)" class="login-grid">
+          <div class="form-field">
+            <label for="studentNameInput">მოსწავლის სახელი</label>
+            <input id="studentNameInput" type="text" placeholder="მაგ.: ნიკა ან მარიამი" required maxlength="40" />
+          </div>
+          <div class="form-field">
+            <label for="studentGradeSelect">კლასი</label>
+            <select id="studentGradeSelect">
+              <option value="1">I კლასი</option>
+              <option value="2">II კლასი</option>
+              <option value="3">III კლასი</option>
+              <option value="4">IV კლასი</option>
+            </select>
+          </div>
+          <div class="form-field" style="justify-content:flex-end;">
+            <button type="submit" class="btn-primary">🚀 რუკაზე გადასვლა</button>
+          </div>
+        </form>
+
+        <div class="saved-profiles-box">
+          <strong>💾 შენახული მოსწავლეები ამ ბრაუზერში:</strong>
+          <div id="savedProfilesList" class="profile-chips"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. INTERACTIVE MAP VIEW -->
+    <section id="view-map" class="view active">
+      <div class="filter-panel" aria-label="მოთხრობების ძებნა და ფილტრები">
+        <div class="form-field">
+          <label for="searchInput">🔍 ძებნა (სათაური ან ავტორი)</label>
+          <input id="searchInput" type="text" placeholder="ჩაწერე სათაური ან ავტორი..." oninput="renderFilteredStories()" />
+        </div>
+        <div class="form-field">
+          <label for="filterGrade">🎒 კლასის ფილტრი</label>
+          <select id="filterGrade" onchange="renderFilteredStories()">
+            <option value="all">ყველა კლასი (I–IV)</option>
+            <option value="1">I კლასი</option>
+            <option value="2">II კლასი</option>
+            <option value="3">III კლასი</option>
+            <option value="4">IV კლასი</option>
+          </select>
+        </div>
+        <div class="form-field">
+          <label for="filterGenre">📚 ჟანრის ფილტრი</label>
+          <select id="filterGenre" onchange="renderFilteredStories()">
+            <option value="all">ყველა ჟანრი</option>
+          </select>
+        </div>
+        <div class="form-field">
+          <label for="filterStatus">✅ სტატუსი / რჩეული</label>
+          <select id="filterStatus" onchange="renderFilteredStories()">
+            <option value="all">ყველა მოთხრობა</option>
+            <option value="unread">წაუკითხავი</option>
+            <option value="read">წაკითხული / დასრულებული</option>
+            <option value="fav">❤️ საყვარელი მოთხრობები</option>
+          </select>
+        </div>
+      </div>
+
+      <div id="teacherAssignmentBanner" style="display:none; margin-bottom:16px; background:#fef3c7; border:2px solid #f59e0b; border-radius:16px; padding:12px 16px; font-weight:700;"></div>
+
+      <div class="treasure-map-canvas">
+        <svg class="map-trail-svg" viewBox="0 0 1000 420" preserveAspectRatio="none" aria-hidden="true">
+          <path d="M 140 90 Q 480 40 840 100 T 160 240 T 850 350"
+                fill="none" stroke="#f59e0b" stroke-width="8" stroke-dasharray="16 14" stroke-linecap="round" opacity="0.65" />
+        </svg>
+
+        <div class="map-top-banner">
+          <div>
+            <h1 style="margin:0; font-size:24px;">🗺️ „მოთხრობების რუკა“ — თავგადასავლების რუკა</h1>
+            <p style="margin:3px 0 0; color:var(--ink-muted); font-size:14px;">
+              ბილიკზე განლაგებულია 6 კუნძული. დააჭირე სასურველ კუნძულს, რომ აღმოაჩინო მასში დამალული მოთხრობები!
+            </p>
+          </div>
+          <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+            <span id="mapOverallProgress" style="font-weight:800; font-size:15px;"></span>
+          </div>
+        </div>
+
+        <div id="worldsGrid" class="map-nodes-grid"></div>
+      </div>
+
+      <div id="worldStoriesSection" style="display:none; margin-top:24px;">
+        <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px;">
+          <h2 id="worldStoriesTitle" style="margin:0; font-size:22px;">📖 მოთხრობები</h2>
+          <div style="display:flex; flex-wrap:wrap; gap:8px;">
+            <button class="btn-secondary" onclick="clearFiltersAndShowWorld()">↺ ფილტრების გასუფთავება</button>
+            <button class="btn-secondary" onclick="hideWorldStories()">🏝️ კუნძულებზე დაბრუნება</button>
+          </div>
+        </div>
+        <div id="storiesList" class="stories-grid"></div>
+      </div>
+    </section>
+
+    <!-- 3. STORY READER & TASKS VIEW -->
+    <section id="view-story" class="view">
+      <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px; margin-bottom:14px;">
+        <button class="btn-secondary" onclick="navigateTo('map')">⬅️ რუკაზე დაბრუნება</button>
+        <div style="display:flex; gap:8px; align-items:center;">
+          <button class="btn-secondary" id="btnToggleFavStory" onclick="toggleFavoriteCurrentStory()">🤍 რჩეულებში დამატება</button>
+          <span id="storyProgressBadge" class="badge badge-grade" style="font-size:14px; padding:6px 12px;"></span>
+        </div>
+      </div>
+
+      <article class="reader-box">
+        <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:flex-start; gap:16px;">
+          <div style="flex:1; min-width:240px;">
+            <div id="storyMetaBadges" class="meta-badges" style="margin-bottom:8px;"></div>
+            <h1 id="storyTitleHeading" style="margin:0; font-size:28px;"></h1>
+            <p id="storyAuthorLine" style="margin:4px 0 0; color:var(--ink-muted); font-weight:700;"></p>
+            <p id="storySourceNote" class="story-source-note">აპლიკაციაში არსებული ტექსტი ნაჩვენებია სრულად, მაგრამ ჯერ არ არის დადასტურებული, რომ იგი კონკრეტული გამოცემის სრული და უცვლელი ტექსტია.</p>
+          </div>
+          <div id="storyIllustrationBox" class="story-hero-art"></div>
+        </div>
+
+        <div class="reader-controls" role="group" aria-label="კითხვის რეჟიმის, შრიფტისა და ხმოვანი წაკითხვის პანელი">
+          <button class="btn-nav" onclick="adjustFontSize(-2)">ა- შრიფტის შემცირება</button>
+          <button class="btn-nav" onclick="adjustFontSize(2)">ა+ შრიფტის გაზრდა</button>
+          <button class="btn-nav active" id="btnModeFull" onclick="setReadingMode('full')">📄 ტექსტის ყველა ნაწილი</button>
+          <button class="btn-nav" id="btnModeChunk" onclick="setReadingMode('chunk')">🧩 ნაწილებად კითხვა</button>
+          <button class="btn-nav" id="btnNextChunk" onclick="revealNextChunk()" style="display:none;">➡️ შემდეგი ნაწილის ჩვენება</button>
+          <button class="btn-nav" id="btnAudioRead" onclick="toggleAudioReading()">🔊 ხმოვანი წაკითხვა</button>
+          <label for="voiceSelect" style="font-size:13px; font-weight:700; margin-left:4px;">ხმა:</label>
+          <select id="voiceSelect" style="border:2px solid #94a3b8; border-radius:10px; padding:6px 8px; font-size:13px; background:#fff;"></select>
+        </div>
+
+        <div id="audioStatusNote" style="font-size:13px; color:var(--ink-muted); margin-bottom:10px; font-weight:600;"></div>
+
+        <div id="storyTextContainer" class="story-text-area"></div>
+
+        <div class="glossary-box">
+          <h3 style="margin:0 0 8px; font-size:17px;">📖 რთული სიტყვების განმარტება</h3>
+          <div id="storyGlossaryList"></div>
+        </div>
+      </article>
+
+      <section class="tasks-box" aria-label="ინტერაქტიული დავალებები">
+        <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px; margin-bottom:12px;">
+          <div>
+            <h2 style="margin:0; font-size:22px;">🎯 ინტერაქტიული დავალებები</h2>
+            <p style="margin:4px 0 0; color:var(--ink-muted); font-size:14px;">
+              პირველი შეცდომისას მიიღებ მინიშნებას, მეორისას — დაფიქრების კიდევ ერთ შანსს, ხოლო მესამე მცდელობისას გამოჩნდება სწორი პასუხი და განმარტება.
+            </p>
+          </div>
+          <button class="btn-success" onclick="markStoryCompleted()">✅ მოთხრობის დასრულება</button>
+        </div>
+
+        <div id="storyTasksContainer"></div>
+      </section>
+    </section>
+
+    <!-- 4. PASSPORT VIEW -->
+    <section id="view-passport" class="view">
+      <div class="reader-box">
+        <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px;">
+          <div>
+            <h1 style="margin:0; font-size:26px;">🏅 მოსწავლის პირადი პასპორტი</h1>
+            <p id="passportSubtitle" style="margin:4px 0 0; color:var(--ink-muted);"></p>
+          </div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button id="btnCertificate" class="btn-primary" onclick="openCertificateModal()" disabled>
+              📜 სპეციალური სიგელი
+            </button>
+            <button class="btn-danger-soft" onclick="resetCurrentStudentProgress()">🔄 ჩემი პროგრესის გადატვირთვა</button>
+          </div>
+        </div>
+
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div style="font-size:14px; color:var(--ink-muted);">წაკითხული / დასრულებული</div>
+            <div id="statReadCount" class="stat-num">0</div>
+          </div>
+          <div class="stat-card">
+            <div style="font-size:14px; color:var(--ink-muted);">შესრულებული დავალებები</div>
+            <div id="statTasksCount" class="stat-num">0</div>
+          </div>
+          <div class="stat-card">
+            <div style="font-size:14px; color:var(--ink-muted);">შეგროვებული ვარსკვლავები</div>
+            <div id="statStarsCount" class="stat-num" style="color:#d97706;">0 ⭐</div>
+          </div>
+          <div class="stat-card">
+            <div style="font-size:14px; color:var(--ink-muted);">გახსნილი სამყაროები</div>
+            <div id="statWorldsCount" class="stat-num" style="color:#16a34a;">0 / 6</div>
+          </div>
+        </div>
+
+        <h2 style="margin:20px 0 8px; font-size:20px;">🎖️ მიღწევის სამკერდე ნიშნები</h2>
+        <div id="badgesContainer" class="badges-grid"></div>
+
+        <h2 style="margin:22px 0 8px; font-size:20px;">📚 წაკითხული და რჩეული მოთხრობები</h2>
+        <div id="passportStoriesSummary"></div>
+      </div>
+    </section>
+
+    <!-- 5. TEACHER VIEW -->
+    <section id="view-teacher" class="view">
+      <div class="reader-box">
+        <h1 style="margin:0 0 8px; font-size:26px;">👩‍🏫 მასწავლებლის სივრცე</h1>
+        <p style="margin:0 0 14px; color:var(--ink-muted);">
+          აქ ნახავთ ამ ბრაუზერში შენახული მოსწავლეების პროგრესს, სწორი/არასწორი მცდელობების რაოდენობას, ვარსკვლავებს და საკითხებს, სადაც დამატებითი დახმარება სჭირდებათ.
+        </p>
+        <div style="background:#eff6ff; border:2px solid #93c5fd; border-radius:14px; padding:12px 16px; margin-bottom:18px; font-size:14px; color:#1e3a8a;">
+          <strong>ℹ️ შენიშვნა მონაცემთა სინქრონიზაციაზე:</strong> მონაცემები ინახება ბრაუზერის ლოკალურ მეხსიერებაში (<code>localStorage</code>) იმავე ბრაუზერსა და მოწყობილობაზე. სხვადასხვა მოწყობილობაზე სინქრონიზაციისთვის საჭირო იქნება სერვერი ან მონაცემთა ბაზა.
+        </div>
+
+        <div class="filter-panel">
+          <div class="form-field">
+            <label for="teacherSelectStory">📌 რეკომენდებული მოთხრობა კლასისთვის</label>
+            <select id="teacherSelectStory"></select>
+          </div>
+          <div class="form-field" style="justify-content:flex-end;">
+            <button class="btn-primary" onclick="setTeacherFeaturedStory()">⭐ მოთხრობის მონიშვნა</button>
+          </div>
+          <div class="form-field" style="justify-content:flex-end;">
+            <button class="btn-secondary" onclick="clearTeacherFeaturedStory()">✕ მონიშვნის მოხსნა</button>
+          </div>
+        </div>
+
+        <div class="teacher-table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>მოსწავლე</th>
+                <th>კლასი</th>
+                <th>დასრულებული</th>
+                <th>დავალებები</th>
+                <th>სწორი / შეცდომები</th>
+                <th>ვარსკვლავები</th>
+                <th>სად უჭირს / აქტიურობა</th>
+              </tr>
+            </thead>
+            <tbody id="teacherStudentsBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Celebration & Certificate Modal -->
+  <div id="celebrationModal" class="celebration-overlay" role="dialog" aria-modal="true" aria-labelledby="celebrationTitle">
+    <div class="celebration-card" id="celebrationCard">
+      <div id="celebrationEmoji" style="font-size:48px;">🎉</div>
+      <h2 id="celebrationTitle" style="margin:8px 0; font-size:24px;"></h2>
+      <p id="celebrationMessage" style="margin:0 0 18px; color:var(--ink-muted); font-size:16px;"></p>
+      <div id="certificateDetails" style="display:none; background:#fffbeb; border:2px dashed #f59e0b; border-radius:16px; padding:16px; margin-bottom:18px; text-align:left;"></div>
+      <div style="display:flex; gap:10px; justify-content:center; flex-wrap:wrap;">
+        <button id="btnPrintCert" class="btn-secondary" style="display:none;" onclick="window.print()">🖨️ სიგელის ბეჭდვა</button>
+        <button class="btn-primary" onclick="closeCelebrationModal()">✨ გაგრძელება</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. WORLDS & CUSTOM STORY ILLUSTRATIONS (SVG 100% OFFLINE)
+    // =========================================================================
+    const WORLDS = [
+      { id: "castle", name: "ზღაპრების სასახლე", desc: "ზღაპრები, ჯადოსნური ამბები და კეთილი საოცრებები.", emoji: "🏰" },
+      { id: "forest", name: "ცხოველების ტყე", desc: "ცხოველებზე შექმნილი მოთხრობები, იგავები და ტყის თავგადასავლები.", emoji: "🌲" },
+      { id: "island", name: "თავგადასავლების კუნძული", desc: "მოგზაურობა, აღმოჩენები, კომპასი და საინტერესო მოვლენები.", emoji: "🏝️" },
+      { id: "friendship", name: "მეგობრობის ქალაქი", desc: "მეგობრობა, თანაგრძნობა, სიკეთე და ერთმანეთის დახმარება.", emoji: "🏘️" },
+      { id: "galaxy", name: "ფანტაზიის გალაქტიკა", desc: "წარმოსახვითი პლანეტები, მოლაპარაკე ვარსკვლავები და საოცარი ამბები.", emoji: "🚀" },
+      { id: "labyrinth", name: "საიდუმლოებების ლაბირინთი", desc: "გამოცანები, დაკვირვება, საიდუმლოებები და ლოგიკური აზროვნება.", emoji: "🧩" }
+    ];
+
+    function getWorldSceneSvg(worldId) {
+      const scenes = {
+        castle: `<svg viewBox="0 0 320 120" aria-hidden="true">
+          <rect width="320" height="120" fill="#f3e8ff"/>
+          <circle cx="265" cy="28" r="14" fill="#fde047"/>
+          <path d="M0 95 Q80 78 160 95 T320 92 V120 H0 Z" fill="#c4b5fd"/>
+          <rect x="115" y="45" width="90" height="52" rx="4" fill="#ddd6fe" stroke="#6d28d9" stroke-width="2.5"/>
+          <rect x="98" y="32" width="22" height="65" rx="3" fill="#ede9fe" stroke="#6d28d9" stroke-width="2.5"/>
+          <rect x="200" y="32" width="22" height="65" rx="3" fill="#ede9fe" stroke="#6d28d9" stroke-width="2.5"/>
+          <polygon points="96,32 109,14 122,32" fill="#a855f7" stroke="#6d28d9" stroke-width="2"/>
+          <polygon points="198,32 211,14 224,32" fill="#a855f7" stroke="#6d28d9" stroke-width="2"/>
+          <polygon points="140,45 160,22 180,45" fill="#9333ea" stroke="#6d28d9" stroke-width="2"/>
+          <path d="M150 97 V72 A10 10 0 0 1 170 72 V97 Z" fill="#fef08a" stroke="#6d28d9" stroke-width="2"/>
+        </svg>`,
+        forest: `<svg viewBox="0 0 320 120" aria-hidden="true">
+          <rect width="320" height="120" fill="#dcfce7"/>
+          <circle cx="52" cy="26" r="15" fill="#fde047"/>
+          <path d="M0 92 Q90 80 180 94 T320 88 V120 H0 Z" fill="#86efac"/>
+          <polygon points="65,30 35,88 95,88" fill="#22c55e" stroke="#15803d" stroke-width="2"/>
+          <polygon points="155,20 118,88 192,88" fill="#16a34a" stroke="#14532d" stroke-width="2"/>
+          <polygon points="248,34 218,88 278,88" fill="#4ade80" stroke="#15803d" stroke-width="2"/>
+          <circle cx="155" cy="96" r="10" fill="#fed7aa" stroke="#9a3412" stroke-width="2"/>
+        </svg>`,
+        island: `<svg viewBox="0 0 320 120" aria-hidden="true">
+          <rect width="320" height="120" fill="#e0f2fe"/>
+          <rect x="0" y="76" width="320" height="44" fill="#38bdf8"/>
+          <ellipse cx="165" cy="80" rx="74" ry="15" fill="#fde68a" stroke="#b45309" stroke-width="2"/>
+          <path d="M165 76 Q160 46 148 32" stroke="#78350f" stroke-width="5" fill="none"/>
+          <path d="M148 32 Q122 25 112 38 Q134 38 148 32 Z" fill="#22c55e"/>
+          <path d="M148 32 Q174 22 190 36 Q166 38 148 32 Z" fill="#16a34a"/>
+          <path d="M40 96 Q55 90 70 96" stroke="#ffffff" stroke-width="2.5" fill="none"/>
+          <path d="M240 92 Q255 86 270 92" stroke="#ffffff" stroke-width="2.5" fill="none"/>
+        </svg>`,
+        friendship: `<svg viewBox="0 0 320 120" aria-hidden="true">
+          <rect width="320" height="120" fill="#ffe4e6"/>
+          <rect x="0" y="92" width="320" height="28" fill="#fecdd3"/>
+          <rect x="68" y="48" width="56" height="46" rx="4" fill="#fff1f2" stroke="#be123c" stroke-width="2.5"/>
+          <polygon points="60,48 96,24 132,48" fill="#fb7185" stroke="#be123c" stroke-width="2.5"/>
+          <rect x="186" y="42" width="64" height="52" rx="4" fill="#fef9c3" stroke="#b45309" stroke-width="2.5"/>
+          <polygon points="178,42 218,16 258,42" fill="#f59e0b" stroke="#b45309" stroke-width="2.5"/>
+          <path d="M124 76 H186" stroke="#e11d48" stroke-width="4" stroke-dasharray="6 4"/>
+        </svg>`,
+        galaxy: `<svg viewBox="0 0 320 120" aria-hidden="true">
+          <rect width="320" height="120" fill="#e0e7ff"/>
+          <circle cx="42" cy="24" r="4" fill="#f59e0b"/>
+          <circle cx="278" cy="28" r="5" fill="#ec4899"/>
+          <circle cx="88" cy="92" r="3" fill="#0284c7"/>
+          <circle cx="160" cy="60" r="26" fill="#a5b4fc" stroke="#3730a3" stroke-width="2.5"/>
+          <ellipse cx="160" cy="60" rx="52" ry="12" transform="rotate(-16 160 60)" fill="none" stroke="#4f46e5" stroke-width="3"/>
+          <polygon points="244,74 266,64 256,86" fill="#fbbf24" stroke="#b45309" stroke-width="1.8"/>
+        </svg>`,
+        labyrinth: `<svg viewBox="0 0 320 120" aria-hidden="true">
+          <rect width="320" height="120" fill="#fef3c7"/>
+          <rect x="70" y="16" width="180" height="88" rx="14" fill="#fffbeb" stroke="#d97706" stroke-width="3"/>
+          <path d="M90 36 H230 V86 H115 V54 H195 V72" fill="none" stroke="#b45309" stroke-width="4" stroke-linecap="round"/>
+          <circle cx="195" cy="72" r="7" fill="#22c55e" stroke="#14532d" stroke-width="2"/>
+        </svg>`
+      };
+      return scenes[worldId] || scenes.castle;
+    }
+
+    // Story-specific, child-friendly vector scenes. Each story has its own
+    // characters/objects instead of the previous random geometric motif.
+    const STORY_SCENES = {
+      "g1-s01": ["🐇", "🏁", "🐢"], "g1-s02": ["🦁", "🐭", "🪢"],
+      "g1-s03": ["🦊", "🐦‍⬛", "🧀"], "g1-s04": ["🐜", "🌊", "🦗"],
+      "g1-s05": ["🦊", "🐓", "🌳"], "g1-s06": ["🐷", "🏠", "🐺"],
+      "g1-s07": ["🧺", "👧", "🐺"], "g1-s08": ["👱‍♀️", "🐻", "🥣"],
+      "g1-s09": ["🐭", "🦁", "🌿"], "g1-s10": ["🧑‍🌾", "🐑", "🐺"],
+      "g1-s11": ["🦊", "🍇", "🌿"], "g1-s12": ["🐐", "👦", "🏡"],
+      "g2-s01": ["🧔", "🪵", "🏰"], "g2-s02": ["👨", "🐐", "🌾"],
+      "g2-s03": ["🐴", "🐕", "🐈"], "g2-s04": ["🐈", "👢", "👑"],
+      "g2-s05": ["🦢", "🦆", "🌾"], "g2-s06": ["🪵", "👦", "🦗"],
+      "g2-s07": ["🦊", "🐻", "🍯"], "g2-s08": ["👸", "👠", "🎃"],
+      "g2-s09": ["🍎", "👸", "🧙‍♀️"], "g2-s10": ["👸", "🛏️", "🌹"],
+      "g2-s11": ["🪔", "✨", "🕌"], "g2-s12": ["🧵", "👞", "🪡"],
+      "g2-s13": ["🐺", "🐐", "🏡"], "g2-s14": ["👴", "👧", "🤝"],
+      "g2-s15": ["🐟", "🌊", "🎣"], "g3-s01": ["⛰️", "🦸", "⚡"],
+      "g3-s02": ["🦌", "🌲", "🍃"], "g3-s03": ["👩", "👧", "🎵"],
+      "g3-s04": ["🐇", "🕰️", "🎩"], "g3-s05": ["🐻", "🍯", "🌳"],
+      "g3-s06": ["👑", "🌹", "🪐"], "g3-s07": ["❄️", "👸", "🪞"],
+      "g3-s08": ["👨‍👦", "🌾", "🏡"], "g3-s09": ["🎄", "🩰", "🥜"],
+      "g3-s10": ["🧚", "🏴‍☠️", "🚢"], "g3-s11": ["🛶", "👦", "🌊"],
+      "g3-s12": ["🏔️", "👧", "🐐"], "g3-s13": ["🦌", "🌲", "❄️"],
+      "g3-s14": ["🏠", "🚀", "👨"], "g3-s15": ["🐺", "🐻", "🌳"],
+      "g4-s01": ["🧅", "🍅", "🥕"], "g4-s02": ["🏝️", "⛵", "🏕️"],
+      "g4-s03": ["🧳", "🌍", "🚢"], "g4-s04": ["🗺️", "🏴‍☠️", "💎"],
+      "g4-s05": ["🌷", "🗝️", "🏡"], "g4-s06": ["🌼", "👧", "☀️"],
+      "g4-s07": ["👨‍⚕️", "🦜", "🐒"], "g4-s08": ["🐎", "🌾", "🖤"],
+      "g4-s09": ["👩‍👩‍👧‍👧", "🏡", "📚"], "g4-s10": ["🛶", "🐟", "🌳"],
+      "g4-s11": ["🦁", "👑", "🌅"], "g4-s12": ["🧭", "🚢", "🌴"],
+      "g4-s13": ["🌋", "🧭", "🦕"], "g4-s14": ["🌍", "🚂", "🎈"],
+      "g4-s15": ["🎶", "🐟", "🌊"]
+    };
+
+    function getStoryIllustrationSvg(story) {
+      const palettes = {
+        castle: ["#f3e8ff", "#ddd6fe", "#7c3aed"],
+        forest: ["#e7f8e9", "#b7e4c7", "#27834a"],
+        island: ["#e0f2fe", "#fde68a", "#087eaa"],
+        friendship: ["#fff0f2", "#fecdd3", "#c24168"],
+        galaxy: ["#e8eaff", "#c7d2fe", "#5552b8"],
+        labyrinth: ["#fff7df", "#f5d78e", "#a66b13"]
+      };
+      const [sky, ground, accent] = palettes[story.world] || palettes.castle;
+      const scene = STORY_SCENES[story.id] || ["📖", "✨", "🌈"];
+      const safeTitle = escapeAttr(story.title);
+      return `<svg viewBox="0 0 560 260" role="img" aria-label="${safeTitle} — მოთხრობის ილუსტრაცია" xmlns="http://www.w3.org/2000/svg">
+        <defs><linearGradient id="sky-${story.id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${sky}"/><stop offset="1" stop-color="#ffffff"/></linearGradient></defs>
+        <rect width="560" height="260" rx="24" fill="url(#sky-${story.id})"/>
+        <circle cx="475" cy="48" r="25" fill="#ffe28a" opacity=".95"/>
+        <path d="M0 188 Q90 150 180 188 T360 184 T560 176 V260 H0Z" fill="${ground}"/>
+        <path d="M0 215 Q120 188 240 216 T560 210 V260 H0Z" fill="#ffffff" opacity=".38"/>
+        <g fill="#fff" opacity=".82"><ellipse cx="90" cy="54" rx="34" ry="13"/><ellipse cx="113" cy="48" rx="25" ry="17"/><ellipse cx="136" cy="56" rx="26" ry="12"/></g>
+        <g font-family="'Noto Color Emoji','Apple Color Emoji','Segoe UI Emoji',sans-serif" text-anchor="middle">
+          <text x="130" y="158" font-size="76">${scene[0]}</text>
+          <text x="280" y="145" font-size="92">${scene[1]}</text>
+          <text x="430" y="158" font-size="76">${scene[2]}</text>
+        </g>
+        <rect x="18" y="18" width="94" height="32" rx="16" fill="#fff" stroke="${accent}" stroke-width="2"/>
+        <text x="65" y="40" text-anchor="middle" font-size="17" font-weight="800" fill="#243047">${toRomanGrade(story.grade)} კლასი</text>
+        <rect x="138" y="218" width="284" height="30" rx="15" fill="#fff" opacity=".94"/>
+        <text x="280" y="239" text-anchor="middle" font-size="17" font-weight="800" fill="#243047">${escapeHtml(story.title.length > 30 ? story.title.slice(0, 28) + "…" : story.title)}</text>
+      </svg>`;
+    }
+
+    // =========================================================================
+    // 2. ACHIEVEMENT BADGES
+    // =========================================================================
+    const BADGES = [
+      { id: "first_step", title: "პირველი ნაბიჯი რუკაზე", desc: "დაარეგისტრირე მოსწავლის პროფილი და გახსენი რუკა.", check: (s) => Boolean(s.name) },
+      { id: "curious_reader", title: "ცნობისმოყვარე მკითხველი", desc: "დაასრულე მინიმუმ 1 მოთხრობა.", check: (s) => (s.completedStories?.length || 0) >= 1 },
+      { id: "persistent_explorer", title: "დაუღალავი მკვლევარი", desc: "შეასრულე მინიმუმ 3 დავალება — ცდა და დაკვირვება დიდი ძალაა!", check: (s) => Object.values(s.solvedTasks || {}).filter((v) => v.correct).length >= 3 },
+      { id: "star_collector", title: "ვარსკვლავების მცველი", desc: "შეაგროვე მინიმუმ 5 ვარსკვლავი.", check: (s) => (s.stars || 0) >= 5 },
+      { id: "world_traveler", title: "სამყაროების მოგზაური", desc: "მოინახულე მინიმუმ 3 სხვადასხვა სამყარო რუკაზე.", check: (s) => (s.visitedWorlds?.length || 0) >= 3 },
+      { id: "story_master", title: "დიდი მკითხველი", desc: "დაასრულე 5 ან მეტი მოთხრობა.", check: (s) => (s.completedStories?.length || 0) >= 5 }
+    ];
+
+    // =========================================================================
+    // 3. COMPLETE STORY LIBRARY (64 UNIQUE STORIES: 16 PER GRADE I–IV)
+    // =========================================================================
+    const RAW_CURATED_STORIES = [
+      {
+            "id": "g1-s01",
+            "grade": 1,
+            "world": "forest",
+            "title": "კურდღელი და კუ",
+            "author": "ეზოპეს იგავის საბავშვო ვერსია",
+            "genre": "იგავი",
+            "paragraphs": [
+                  "ერთ მშვენიერ დღეს ტყის პირას მოხტუნავე სწრაფმა კურდღელმა ნელა მოსიარულე კუ შენიშნა და დაცინვით უთხრა: — რას მიბობღავ ამ მოკლე ფეხებით, მთელ დღეს რომ იარო, მაინც ვერსად მიაღწევო!",
+                  "კუ არ გაბრაზებულა, მშვიდად შეხედა კურდღელს და უპასუხა: — შეიძლება სწრაფი არ ვიყო, მაგრამ შეჯიბრში მაინც გაჯობებო. კურდღელს ძალიან გაეცინა და მაშინვე დათანხმდა.",
+                  "გზა დაინიშნა და შეჯიბრი დაიწყო. კურდღელი ელვის სისწრაფით გაიქცა, მალე შორს გაიჭრა და გადაწყვიტა, ხის ჩრდილში ცოტა წაეძინა, რადგან ეგონა, კუ ჯერ კიდევ ძალიან შორს იყო.",
+                  "კუ კი არც გაჩერებულა და არც უფიქრია დანებება — ნელ-ნელა, მაგრამ შეუჩერებლად მიიწევდა წინ. როცა კურდღელმა გაიღვიძა, კუ უკვე ფინიშის ხაზს უახლოვდებოდა და გამარჯვებაც დამსახურებულად მას დარჩა."
+            ],
+            "glossary": [
+                  {
+                        "word": "მოთმინება",
+                        "def": "საქმის მშვიდად და შეუჩერებლად გაგრძელების უნარი."
+                  },
+                  {
+                        "word": "ფინიში",
+                        "def": "შეჯიბრების ან გზის დასასრული წერტილი."
+                  }
+            ]
+      },
+      {
+            "id": "g1-s02",
+            "grade": 1,
+            "world": "forest",
+            "title": "ლომი და თაგვი",
+            "author": "კლასიკური იგავის საბავშვო ვერსია",
+            "genre": "იგავი",
+            "paragraphs": [
+                  "ცხელ, მზიან დღეს ტყეში დიდ ლომს ღრმად ეძინა. პატარა თაგუნა შემთხვევით მის დიდ ფაფარზე აცოცდა და ლომმა მოულოდნელად გაიღვიძა.",
+                  "ლომმა თათი დაადო პატარა თაგუნას და შეჭმა დააპირა. თაგუნა შეშინდა, მაგრამ შეევედრა: — გამიშვი, დიდო ლომო, ოდესმე მეც გამოგადგებიო. ლომს გაეცინა და თათი აუშვა.",
+                  "რამდენიმე დღის შემდეგ ლომი მონადირეების დაგებულ მახეში გაება, მსხვილი თოკებით დაიბა და ხმამაღლა დაიღრიალა. თაგუნამ ხმა იცნო და სწრაფად მიირბინა დასახმარებლად.",
+                  "პატარა თაგუნამ მახვილი კბილებით სათითაოდ გადაღრღნა თოკები და ლომი გაათავისუფლა. ასე დაამტკიცა პატარა მეგობარმა, რომ სიკეთე და ერთგულება ზომაზე დამოკიდებული არ არის."
+            ],
+            "glossary": [
+                  {
+                        "word": "გაათავისუფლა",
+                        "def": "ბადისგან ან ხაფანგისგან დაიხსნა."
+                  },
+                  {
+                        "word": "მახვილი",
+                        "def": "ბასრი, წვეტიანი."
+                  }
+            ]
+      },
+      {
+            "id": "g1-s03",
+            "grade": 1,
+            "world": "forest",
+            "title": "მელა და ყვავი",
+            "author": "კლასიკური იგავის საბავშვო ვერსია",
+            "genre": "იგავი",
+            "paragraphs": [
+                  "ერთ დღეს ყვავმა გემრიელი ყველის ნაჭერი იპოვა, მაღალი ხის ტოტზე შემოჯდა და მშვიდად შეექცეოდა. ქვემოდან მელამ დაინახა და მაშინვე ხრიკის მოფიქრება დაიწყო.",
+                  "მელა ხესთან მივიდა და ტკბილი, პირფერული სიტყვებით შეაქო ყვავი: — რა ბრწყინვალე ბუმბული გაქვს, ყვავო, ნამდვილად ყველაზე ლამაზი ხმაც უნდა გქონდეს, ერთი გვასმენინეო.",
+                  "გაამაყებულ ყვავს ძალიან ესიამოვნა ქება, დაავიწყდა სიფრთხილე, ნისკარტი გააღო და ხმამაღლა ჩხავილი მორთო. ყველი მაშინვე ძირს ჩამოვარდა.",
+                  "მელამ ყველი სწრაფად აიღო, გაიქცა და ყვავს მიაძახა: — ხმაც გქონია, ყვავო, მაგრამ ჭკუაც რომ გქონოდა, არაფერი დაგაკლდებოდაო."
+            ],
+            "glossary": [
+                  {
+                        "word": "ქება",
+                        "def": "ვინმეს ან რამის დადებითად შეფასება, სასიამოვნო სიტყვები."
+                  }
+            ]
+      },
+      {
+            "id": "g1-s04",
+            "grade": 1,
+            "world": "friendship",
+            "title": "რწყილი და ჭიანჭველა",
+            "author": "ქართული ხალხური ზღაპრის საბავშვო ვერსია",
+            "genre": "ხალხური ზღაპარი",
+            "paragraphs": [
+                  "რწყილი და ჭიანჭველა დაძმობილდნენ, წავიდნენ გზასა. მიადგნენ ერთ რუს. რწყილმა უთხრა ჭიანჭველას: — მე გადავხტები და შენ რაღა გეშველებაო? — განა მე კი ვერ გადავხტებიო?! — უთხრა ჭიანჭველამ.",
+                  "რწყილმა ისკუპა — გადახტა; ჭიანჭველამ ისკუპა — წყალში ჩავარდა. შეეხვეწა რწყილს: — ძმობილო, მიშველე რამე, ნუ დამახრჩობ!",
+                  "რწყილი ახტა, დახტა, მივიდა ღორთან და სთხოვა ჯაგარი, რათა ბაწარი დაეგრიხა და ჭიანჭველა ამოეყვანა. ღორმა რკო მოითხოვა, მუხამ — ყვავის მოშორება, ყვავმა — წიწილა, კრუხმა — ფეტვი, ორმომ — თაგვის მოშორება, თაგვმა — კატის, კატამ — რძე, ძროხამ კი — ბალახი.",
+                  "რწყილმა ბალახი მიუტანა ძროხას, მიიღო რძე, გაიარა მთელი ჯაჭვი, დაგრიხა ჯაგრის ბაწარი და ჩაუგდო წყალში ჭიანჭველას. ჭიანჭველა ბაწარზე შეჯდა, ნაპირს ამოვიდა და სიკვდილს გადაურჩა. მერე ისევ ძმურად გაუდგნენ გზასა."
+            ],
+            "glossary": [
+                  {
+                        "word": "ღელე",
+                        "def": "პატარა, ვიწრო ნაკადული ან წყლის სადინარი."
+                  }
+            ]
+      },
+      {
+            "id": "g1-s05",
+            "grade": 1,
+            "world": "forest",
+            "title": "მელია და მამალი",
+            "author": "საბავშვო იგავის ვერსია",
+            "genre": "იგავი",
+            "paragraphs": [
+                  "ეზოში ფხიზელი მამალი მაღალ ღობეზე იჯდა და გარემოს აკვირდებოდა. მელა მიუახლოვდა და ეცადა, დაბლა ჩამოეყვანა. თითოეული დეტალი ამ ამბავში მნიშვნელოვან როლს ასრულებს და მკითხველს თავიდანვე აინტერესებს, თუ როგორ განვითარდება მოვლენები.",
+                  "მელამ უთხრა, ახალი კანონი გამოვიდა, აღარავინ არავის ერჩის და ჩამოდი, ვითამაშოთო. გმირები სხვადასხვა გამოცდასა და ვითარებას ხვდებიან, სადაც ჩანს მათი ხასიათი, სიმამაცე და დაკვირვების უნარი.",
+                  "მამალმა შორს გაიხედა და თქვა, აგერ ძაღლებიც მოდიან და სწრაფად გაგვახარებენო. მელა მაშინვე მიიმალა. გმირები სხვადასხვა გამოცდასა და ვითარებას ხვდებიან, სადაც ჩანს მათი ხასიათი, სიმამაცე და დაკვირვების უნარი.",
+                  "ყურადღებამ და სიფრთხილემ მამალი ხიფათს აარიდა. ეს გაკვეთილი მკაფიოდ გვაჩვენებს, რამდენად მნიშვნელოვანია სწორი გადაწყვეტილება და გულწრფელი დამოკიდებულება."
+            ],
+            "glossary": [
+                  {
+                        "word": "ფხიზელი",
+                        "def": "ყურადღებიანი, მზადყოფნაში მყოფი."
+                  }
+            ]
+      },
+      {
+            "id": "g1-s06",
+            "grade": 1,
+            "world": "castle",
+            "title": "სამი გოჭი",
+            "author": "კლასიკური ზღაპრის საბავშვო ვერსია",
+            "genre": "ზღაპარი",
+            "paragraphs": [
+                  "სამმა გოჭმა გადაწყვიტა, საკუთარი სახლი აეშენებინა. პირველმა სახლი ჩალისგან გააკეთა, მეორემ — ფიჩხისგან, ხოლო მესამემ — მყარი აგურისგან. თითოეული დეტალი ამ ამბავში მნიშვნელოვან როლს ასრულებს და მკითხველს თავიდანვე აინტერესებს, თუ როგორ განვითარდება მოვლენები.",
+                  "როცა მგელი მივიდა, ჩალისა და ფიჩხის სახლები ადვილად დაიშალა და გოჭები მესამის სახლში გაიქცნენ. გმირები სხვადასხვა გამოცდასა და ვითარებას ხვდებიან, სადაც ჩანს მათი ხასიათი, სიმამაცე და დაკვირვების უნარი.",
+                  "მგელი აგურის კედლებს ვერაფერს აკლებდა და ბოლოს უკან გაბრუნდა. გმირები სხვადასხვა გამოცდასა და ვითარებას ხვდებიან, სადაც ჩანს მათი ხასიათი, სიმამაცე და დაკვირვების უნარი.",
+                  "კარგად და გულმოდგინედ შესრულებულმა საქმემ სამივე გოჭს საიმედო თავშესაფარი მისცა. ეს გაკვეთილი მკაფიოდ გვაჩვენებს, რამდენად მნიშვნელოვანია სწორი გადაწყვეტილება და გულწრფელი დამოკიდებულება."
+            ],
+            "glossary": [
+                  {
+                        "word": "თავშესაფარი",
+                        "def": "ადგილი, სადაც დაცული და უსაფრთხოა ყოფნა."
+                  }
+            ]
+      },
+      {
+            "id": "g1-s07",
+            "grade": 1,
+            "world": "forest",
+            "title": "წითელქუდა",
+            "author": "კლასიკური ზღაპრის საბავშვო ვერსია",
+            "genre": "ზღაპარი",
+            "paragraphs": [
+                  "პატარა გოგონას დედამ წითელი ქუდი აჩუქა და ამიტომ ყველა წითელქუდას ეძახდა. ერთ დღეს მას ავადმყოფ ბებიასთან გაუგზავნეს ნუგბარი. თითოეული დეტალი ამ ამბავში მნიშვნელოვან როლს ასრულებს და მკითხველს თავიდანვე აინტერესებს, თუ როგორ განვითარდება მოვლენები.",
+                  "დედამ დაარიგა, გზაზე არ გადაეხვია და უცხო ადამიანს საიდუმლო არ გაენდო. წითელქუდამ ყურადღებით მოისმინა რჩევა. გმირები სხვადასხვა გამოცდასა და ვითარებას ხვდებიან, სადაც ჩანს მათი ხასიათი, სიმამაცე და დაკვირვების უნარი.",
+                  "როცა გზად მგელი შეხვდა, გოგონამ გაიხსენა დედის სიტყვები და ფრთხილად მოიქცა, ტყის მცველი კი დროულად მივიდა დასახმარებლად. გმირები სხვადასხვა გამოცდასა და ვითარებას ხვდებიან, სადაც ჩანს მათი ხასიათი, სიმამაცე და დაკვირვების უნარი.",
+                  "უფროსების რჩევის გათვალისწინება და სიფრთხილე ბავშვს საფრთხისგან იცავს. ეს გაკვეთილი მკაფიოდ გვაჩვენებს, რამდენად მნიშვნელოვანია სწორი გადაწყვეტილება და გულწრფელი დამოკიდებულება."
+            ],
+            "glossary": [
+                  {
+                        "word": "ნუგბარი",
+                        "def": "გემრიელი სასუსნავი ან საჭმელი."
+                  }
+            ]
+      },
+      {
+            "id": "g1-s08",
+            "grade": 1,
+            "world": "forest",
+            "title": "ოქროსთმიანი და სამი დათვი",
+            "author": "კლასიკური ზღაპრის საბავშვო ვერსია",
+            "genre": "ზღაპარი",
+            "paragraphs": [
+                  "ტყის პატარა სახლში სამი დათვი ცხოვრობდა: დიდი დათვი, საშუალო დათვი და პატარა დათვი. ერთ დღეს ისინი სასეირნოდ გავიდნენ. თითოეული დეტალი ამ ამბავში მნიშვნელოვან როლს ასრულებს და მკითხველს თავიდანვე აინტერესებს, თუ როგორ განვითარდება მოვლენები.",
+                  "სახლში ოქროსთმიანი გოგონა შევიდა, ფაფა გასინჯა, სკამებზე დაჯდა და საწოლში წამოწვა. გმირები სხვადასხვა გამოცდასა და ვითარებას ხვდებიან, სადაც ჩანს მათი ხასიათი, სიმამაცე და დაკვირვების უნარი.",
+                  "როცა დათვები დაბრუნდნენ, შეამჩნიეს, რომ ვიღაც სტუმრობდათ. ოქროსთმიანმა გაიღვიძა, მოიბოდიშა და ფრთხილად გამოვიდა გარეთ. გმირები სხვადასხვა გამოცდასა და ვითარებას ხვდებიან, სადაც ჩანს მათი ხასიათი, სიმამაცე და დაკვირვების უნარი.",
+                  "სხვის სახლში შესვლისას ყურადღება, ზრდილობა და სიფრთხილე აუცილებელია. ეს გაკვეთილი მკაფიოდ გვაჩვენებს, რამდენად მნიშვნელოვანია სწორი გადაწყვეტილება და გულწრფელი დამოკიდებულება."
+            ],
+            "glossary": [
+                  {
+                        "word": "სტუმრობა",
+                        "def": "სხვის სახლში მისვლა და დროის გატარება."
+                  }
+            ]
+      },
+      {
+            "id": "g1-s09",
+            "grade": 1,
+            "world": "forest",
+            "title": "თაგუნა და ლომი",
+            "author": "საბავშვო მოთხრობა",
+            "genre": "ცხოველთა მოთხრობა",
+            "paragraphs": [
+                  "პატარა თაგუნას სურდა, დიდ ლომთან მეგობრობა გაება. ლომი თავიდან ფიქრობდა, პატარა თაგუნა რას გამიკეთებსო. თითოეული დეტალი ამ ამბავში მნიშვნელოვან როლს ასრულებს და მკითხველს თავიდანვე აინტერესებს, თუ როგორ განვითარდება მოვლენები.",
+                  "ერთ დღეს თაგუნამ ლომს დამალული წყაროს გზა აჩვენა, როცა ლომს ძალიან სწყუროდა. გმირები სხვადასხვა გამოცდასა და ვითარებას ხვდებიან, სადაც ჩანს მათი ხასიათი, სიმამაცე და დაკვირვების უნარი.",
+                  "ლომმა დაინახა, რომ პატარა თაგუნას კარგი გული და სწრაფი გონება ჰქონდა. გმირები სხვადასხვა გამოცდასა და ვითარებას ხვდებიან, სადაც ჩანს მათი ხასიათი, სიმამაცე და დაკვირვების უნარი.",
+                  "მეგობრობა ზომასა და სიდიდეზე არ არის დამოკიდებული. ეს გაკვეთილი მკაფიოდ გვაჩვენებს, რამდენად მნიშვნელოვანია სწორი გადაწყვეტილება და გულწრფელი დამოკიდებულება."
+            ],
+            "glossary": [
+                  {
+                        "word": "წყარო",
+                        "def": "მიწიდან ამომავალი სუფთა წყალი."
+                  }
+            ]
+      },
+      {
+            "id": "g1-s10",
+            "grade": 1,
+            "world": "labyrinth",
+            "title": "მწყემსი ბიჭი და მგელი",
+            "author": "კლასიკური იგავის საბავშვო ვერსია",
+            "genre": "იგავი",
+            "paragraphs": [
+                  "მწყემსი ბიჭი მთის ფერდობზე ფარას მწყემსავდა. გართობის მიზნით რამდენჯერმე ტყუილად დაიყვირა, მგელი მოდისო. თითოეული დეტალი ამ ამბავში მნიშვნელოვან როლს ასრულებს და მკითხველს თავიდანვე აინტერესებს, თუ როგორ განვითარდება მოვლენები.",
+                  "სოფლის მაცხოვრებლები დასახმარებლად ამოდიოდნენ, მაგრამ მგელი არსად ჩანდა. გმირები სხვადასხვა გამოცდასა და ვითარებას ხვდებიან, სადაც ჩანს მათი ხასიათი, სიმამაცე და დაკვირვების უნარი.",
+                  "როცა მგელი მართლა გამოჩნდა და ბიჭმა დახმარება ითხოვა, აღარავინ დაუჯერა, რადგან ადრე მოატყუა. გმირები სხვადასხვა გამოცდასა და ვითარებას ხვდებიან, სადაც ჩანს მათი ხასიათი, სიმამაცე და დაკვირვების უნარი.",
+                  "სიმართლის თქმა და ნდობის გაფრთხილება ძალიან მნიშვნელოვანია. ეს გაკვეთილი მკაფიოდ გვაჩვენებს, რამდენად მნიშვნელოვანია სწორი გადაწყვეტილება და გულწრფელი დამოკიდებულება."
+            ],
+            "glossary": [
+                  {
+                        "word": "ნდობა",
+                        "def": "რწმენა იმისა, რომ ადამიანი სიმართლეს ამბობს და საიმედოა."
+                  }
+            ]
+      },
+      {
+            "id": "g1-s11",
+            "grade": 1,
+            "world": "forest",
+            "title": "მელა და ყურძენი",
+            "author": "კლასიკური იგავის საბავშვო ვერსია",
+            "genre": "იგავი",
+            "paragraphs": [
+                  "მშიერმა მელამ მაღალ ვაზზე მწიფე ყურძენი დაინახა. ძალიან მოუნდა, მაგრამ მაღლა ეკიდა. თითოეული დეტალი ამ ამბავში მნიშვნელოვან როლს ასრულებს და მკითხველს თავიდანვე აინტერესებს, თუ როგორ განვითარდება მოვლენები.",
+                  "რამდენჯერმე შეხტა, მაგრამ ვერ მისწვდა. გმირები სხვადასხვა გამოცდასა და ვითარებას ხვდებიან, სადაც ჩანს მათი ხასიათი, სიმამაცე და დაკვირვების უნარი.",
+                  "ბოლოს თქვა, ჯერ კიდევ მჟავეაო, და გაბრუნდა. გმირები სხვადასხვა გამოცდასა და ვითარებას ხვდებიან, სადაც ჩანს მათი ხასიათი, სიმამაცე და დაკვირვების უნარი.",
+                  "როცა რამეს ვერ ვწვდებით, სჯობს სხვა გზა მოვძებნოთ, ვიდრე მიზეზები ვეძებოთ. ეს გაკვეთილი მკაფიოდ გვაჩვენებს, რამდენად მნიშვნელოვანია სწორი გადაწყვეტილება და გულწრფელი დამოკიდებულება."
+            ],
+            "glossary": [
+                  {
+                        "word": "მწიფე",
+                        "def": "სრულად დამწიფებული, საჭმელად მზად მყოფი ნაყოფი."
+                  }
+            ]
+      },
+      {
+            "id": "g1-s12",
+            "grade": 1,
+            "world": "friendship",
+            "title": "თხა და გიგო",
+            "author": "ქართული საბავშვო მოთხრობის მოტივებზე",
+            "genre": "მოთხრობა მეგობრობაზე",
+            "paragraphs": [
+                  "პატარა გიგოს თეთრი თხა ჰყავდა. ისინი ყოველდღე ერთად სეირნობდნენ მწვანე მინდორში. თითოეული დეტალი ამ ამბავში მნიშვნელოვან როლს ასრულებს და მკითხველს თავიდანვე აინტერესებს, თუ როგორ განვითარდება მოვლენები.",
+                  "თხა ბალახს ძოვდა, გიგო კი წიგნს კითხულობდა ან ჩრდილში ისვენებდა. გმირები სხვადასხვა გამოცდასა და ვითარებას ხვდებიან, სადაც ჩანს მათი ხასიათი, სიმამაცე და დაკვირვების უნარი.",
+                  "საღამოს ორივე მშვიდად ბრუნდებოდა სახლში. გმირები სხვადასხვა გამოცდასა და ვითარებას ხვდებიან, სადაც ჩანს მათი ხასიათი, სიმამაცე და დაკვირვების უნარი.",
+                  "ერთგული მეგობრობა ყოველდღიურ ცხოვრებას უფრო თბილსა და სასიამოვნოს ხდის. ეს გაკვეთილი მკაფიოდ გვაჩვენებს, რამდენად მნიშვნელოვანია სწორი გადაწყვეტილება და გულწრფელი დამოკიდებულება."
+            ],
+            "glossary": [
+                  {
+                        "word": "მინდორი",
+                        "def": "ფართო, ბალახით დაფარული ვაკე ადგილი."
+                  }
+            ]
+      },
+      {
+            "id": "g2-s01",
+            "grade": 2,
+            "world": "castle",
+            "title": "ნაცარქექია",
+            "author": "ქართული ხალხური ზღაპრის საბავშვო ვერსია",
+            "genre": "ხალხური ზღაპარი",
+            "paragraphs": [
+                  "ნაცარქექია თავიდან ბევრს არ ლაპარაკობდა და ნაცართან ჯდომა უყვარდა, მაგრამ სხარტი გონება და მოხერხებულობა ჰქონდა. თითოეული დეტალი ამ ამბავში მნიშვნელოვან როლს ასრულებს და მკითხველს თავიდანვე აინტერესებს, თუ როგორ განვითარდება მოვლენები.",
+                  "როცა გზას გაუდგა და დევებს შეხვდა, ფიზიკური ძალის ნაცვლად ჭკუა და მოხერხებულობა გამოიყენა. გმირები სხვადასხვა გამოცდასა და ვითარებას ხვდებიან, სადაც ჩანს მათი ხასიათი, სიმამაცე და დაკვირვების უნარი.",
+                  "მოხერხებული ხერხებით დევები დაარწმუნა, რომ მასთან შებრძოლება არ ღირდა. გმირები სხვადასხვა გამოცდასა და ვითარებას ხვდებიან, სადაც ჩანს მათი ხასიათი, სიმამაცე და დაკვირვების უნარი.",
+                  "ზღაპარი გვიჩვენებს, რომ სწრაფი აზროვნება და გამჭრიახობა ხშირად დიდ ძალას სჯობს. ეს გაკვეთილი მკაფიოდ გვაჩვენებს, რამდენად მნიშვნელოვანია სწორი გადაწყვეტილება და გულწრფელი დამოკიდებულება."
+            ],
+            "glossary": [
+                  {
+                        "word": "გამჭრიახობა",
+                        "def": "სწრაფი და სწორი მიხვედრილობა რთულ ვითარებაში."
+                  }
+            ]
+      },
+      {
+            "id": "g2-s02",
+            "grade": 2,
+            "world": "castle",
+            "title": "კომბლე",
+            "author": "ქართული ხალხური ზღაპრის საბავშვო ვერსია",
+            "genre": "ხალხური ზღაპარი",
+            "paragraphs": [
+                  "კომბლეს ძალიან უყვარდა ხისგან კომბლების თლა და შრომა. თუმცა სახლის სახურავს ყურადღებას არ აქცევდა. თითოეული დეტალი ამ ამბავში მნიშვნელოვან როლს ასრულებს და მკითხველს თავიდანვე აინტერესებს, თუ როგორ განვითარდება მოვლენები.",
+                  "როცა ქარი და ავდარი ამოვარდა, სახურავიდან წყალი ჩამოვიდა და კომბლე მიხვდა, რომ ყველა საქმეს თავისი დრო და ყურადღება სჭირდება. გმირები სხვადასხვა გამოცდასა და ვითარებას ხვდებიან, სადაც ჩანს მათი ხასიათი, სიმამაცე და დაკვირვების უნარი.",
+                  "მან შეაკეთა სახლი და საქმეები თანმიმდევრულად მოაწესრიგა. გმირები სხვადასხვა გამოცდასა და ვითარებას ხვდებიან, სადაც ჩანს მათი ხასიათი, სიმამაცე და დაკვირვების უნარი.",
+                  "ამბავი გვასწავლის, რომ მნიშვნელოვანი საქმეების გადადება არ ღირს. ეს გაკვეთილი მკაფიოდ გვაჩვენებს, რამდენად მნიშვნელოვანია სწორი გადაწყვეტილება და გულწრფელი დამოკიდებულება."
+            ],
+            "glossary": [
+                  {
+                        "word": "თანმიმდევრულად",
+                        "def": "სწორი რიგით, თანდათანობით."
+                  }
+            ]
+      },
+      {
+            "id": "g2-s03",
+            "grade": 2,
+            "world": "friendship",
+            "title": "ბრემენელი მუსიკოსები",
+            "author": "ძმები გრიმების ზღაპრის საბავშვო ვერსია",
+            "genre": "ზღაპარი",
+            "paragraphs": [
+                  "დაბერებულმა ვირმა, ძაღლმა, კატამ და მამალმა გადაწყვიტეს, ბრემენში წასულიყვნენ და მუსიკოსები გამხდარიყვნენ. თითოეული დეტალი ამ ამბავში მნიშვნელოვან როლს ასრულებს და მკითხველს თავიდანვე აინტერესებს, თუ როგორ განვითარდება მოვლენები.",
+                  "გზად ერთმანეთს შეხვდნენ და გაერთიანდნენ, რადგან მარტო ყოფნა უჭირდათ. გმირები სხვადასხვა გამოცდასა და ვითარებას ხვდებიან, სადაც ჩანს მათი ხასიათი, სიმამაცე და დაკვირვების უნარი.",
+                  "ღამით ტყის სახლში შეჩერდნენ და ერთობლივი ძალისხმევით, ხმებითა და მოქმედებით სახლი დაიკავეს. გმირები სხვადასხვა გამოცდასა და ვითარებას ხვდებიან, სადაც ჩანს მათი ხასიათი, სიმამაცე და დაკვირვების უნარი.",
+                  "მეგობრების ერთიანობამ მათ ახალი ცხოვრება და იმედი აჩუქა. ეს გაკვეთილი მკაფიოდ გვაჩვენებს, რამდენად მნიშვნელოვანია სწორი გადაწყვეტილება და გულწრფელი დამოკიდებულება."
+            ],
+            "glossary": [
+                  {
+                        "word": "ერთიანობა",
+                        "def": "საერთო მიზნისთვის გაერთიანება და ურთიერთდახმარება."
+                  }
+            ]
+      },
+      {
+            "id": "g2-s04",
+            "grade": 2,
+            "world": "castle",
+            "title": "ჩექმებიანი კატა",
+            "author": "შარლ პეროს ზღაპრის საბავშვო ვერსია",
+            "genre": "ზღაპარი",
+            "paragraphs": [
+                  "უმცროს ვაჟს მემკვიდრეობად მხოლოდ კატა ერგო, მაგრამ კატას მოხერხებულობა და გამბედაობა არ აკლდა. თითოეული დეტალი ამ ამბავში მნიშვნელოვან როლს ასრულებს და მკითხველს თავიდანვე აინტერესებს, თუ როგორ განვითარდება მოვლენები.",
+                  "კატამ ჩექმები მოირგო და გონივრული გეგმით დაეხმარა თავის პატრონს. გმირები სხვადასხვა გამოცდასა და ვითარებას ხვდებიან, სადაც ჩანს მათი ხასიათი, სიმამაცე და დაკვირვების უნარი.",
+                  "მან ყველა გამოცდა და დაბრკოლება მოფიქრებული ნაბიჯებით გადალახა. გმირები სხვადასხვა გამოცდასა და ვითარებას ხვდებიან, სადაც ჩანს მათი ხასიათი, სიმამაცე და დაკვირვების უნარი.",
+                  "ზღაპარი გვიჩვენებს, რომ სასოწარკვეთის ნაცვლად, გამოსავლის ძებნაა საჭირო. ეს გაკვეთილი მკაფიოდ გვაჩვენებს, რამდენად მნიშვნელოვანია სწორი გადაწყვეტილება და გულწრფელი დამოკიდებულება."
+            ],
+            "glossary": [
+                  {
+                        "word": "დაბრკოლება",
+                        "def": "წინაღობა, რომელიც მიზნისკენ მიმავალ გზაზე გვხვდება."
+                  }
+            ]
+      },
+      {
+            "id": "g2-s05",
+            "grade": 2,
+            "world": "friendship",
+            "title": "მახინჯი იხვის ჭუჭული",
+            "author": "ჰანს კრისტიან ანდერსენის ზღაპრის საბავშვო ვერსია",
+            "genre": "ზღაპარი",
+            "paragraphs": [
+                  "იხვის ბუდეში გამოჩეკილი ერთი ჭუჭული სხვებისგან განსხვავდებოდა და ამის გამო ხშირად გარიყულად გრძნობდა თავს. თითოეული დეტალი ამ ამბავში მნიშვნელოვან როლს ასრულებს და მკითხველს თავიდანვე აინტერესებს, თუ როგორ განვითარდება მოვლენები.",
+                  "მან ბევრი სირთულე და ცივი დღეები გამოიარა, მაგრამ საკუთარი თავის შეცნობა არ შეუწყვეტია. გმირები სხვადასხვა გამოცდასა და ვითარებას ხვდებიან, სადაც ჩანს მათი ხასიათი, სიმამაცე და დაკვირვების უნარი.",
+                  "გაზაფხულზე მიხვდა, რომ სინამდვილეში მშვენიერი გედი იყო. გმირები სხვადასხვა გამოცდასა და ვითარებას ხვდებიან, სადაც ჩანს მათი ხასიათი, სიმამაცე და დაკვირვების უნარი.",
+                  "ამბავი გვასწავლის, რომ განსხვავებულობის გამო არავინ უნდა დაიჩაგროს და დრო ყველაფერს თავის ადგილას აყენებს. ეს გაკვეთილი მკაფიოდ გვაჩვენებს, რამდენად მნიშვნელოვანია სწორი გადაწყვეტილება და გულწრფელი დამოკიდებულება."
+            ],
+            "glossary": [
+                  {
+                        "word": "განსხვავებული",
+                        "def": "სხვებისგან გამორჩეული, არაერთნაირი."
+                  }
+            ]
+      },
+      {
+            "id": "g2-s06",
+            "grade": 2,
+            "world": "castle",
+            "title": "პინოქიო — ადაპტირებული ვერსია",
+            "author": "კარლო კოლოდის მოთხრობის ადაპტირებული ვერსია",
+            "genre": "თავგადასავალი",
+            "paragraphs": [
+                  "ხის ოსტატმა ჯეპეტომ ხისგან პატარა თოჯინა, პინოქიო გამოთალა, რომელსაც ბევრი რამის სწავლა და გამოცდა ელოდა. თითოეული დეტალი ამ ამბავში მნიშვნელოვან როლს ასრულებს და მკითხველს თავიდანვე აინტერესებს, თუ როგორ განვითარდება მოვლენები.",
+                  "პინოქიო ხშირად ჩქარობდა და ზოგჯერ ტყუილსაც ამბობდა, რის გამოც თავგადასავლებში ეხვეოდა. გმირები სხვადასხვა გამოცდასა და ვითარებას ხვდებიან, სადაც ჩანს მათი ხასიათი, სიმამაცე და დაკვირვების უნარი.",
+                  "მან თანდათან გააცნობიერა სიმართლის, შრომისა და მზრუნველობის ფასი. გმირები სხვადასხვა გამოცდასა და ვითარებას ხვდებიან, სადაც ჩანს მათი ხასიათი, სიმამაცე და დაკვირვების უნარი.",
+                  "როცა კარგი საქმეები ისწავლა, ნამდვილ ბიჭად იქცა. ეს გაკვეთილი მკაფიოდ გვაჩვენებს, რამდენად მნიშვნელოვანია სწორი გადაწყვეტილება და გულწრფელი დამოკიდებულება."
+            ],
+            "glossary": [
+                  {
+                        "word": "ადაპტირებული",
+                        "def": "მკითხველის ასაკსა და დონეზე მორგებული, გამარტივებული ვერსია."
+                  }
+            ]
+      },
+      {
+            "id": "g2-s07",
+            "grade": 2,
+            "world": "forest",
+            "title": "მელია და დათვი",
+            "author": "ქართული ხალხური იგავის საბავშვო ვერსია",
+            "genre": "იგავი",
+            "paragraphs": [
+                  "მელამ და დათვმა ერთად მოიყვანეს მოსავალი და გაყოფის დრო რომ დადგა, მელამ მოხერხებულობა სცადა. თითოეული დეტალი ამ ამბავში მნიშვნელოვან როლს ასრულებს და მკითხველს თავიდანვე აინტერესებს, თუ როგორ განვითარდება მოვლენები.",
+                  "დათვმა გულუბრყვილოდ დაუჯერა და ბოლოს მიხვდა, რომ გაყოფისას ყურადღება უნდა გამოეჩინა. გმირები სხვადასხვა გამოცდასა და ვითარებას ხვდებიან, სადაც ჩანს მათი ხასიათი, სიმამაცე და დაკვირვების უნარი.",
+                  "შემდეგ ჯერზე დათვმა აღარ იჩქარა და თავისი წილი გონივრულად დაიცვა. გმირები სხვადასხვა გამოცდასა და ვითარებას ხვდებიან, სადაც ჩანს მათი ხასიათი, სიმამაცე და დაკვირვების უნარი.",
+                  "იგავი გვიჩვენებს, რომ საქმის დაწყებისას წესები წინასწარ უნდა შეთანხმდეს. ეს გაკვეთილი მკაფიოდ გვაჩვენებს, რამდენად მნიშვნელოვანია სწორი გადაწყვეტილება და გულწრფელი დამოკიდებულება."
+            ],
+            "glossary": [
+                  {
+                        "word": "გულუბრყვილო",
+                        "def": "მარტივად დამჯერებელი, უბრალო."
+                  }
+            ]
+      },
+      {
+            "id": "g2-s08",
+            "grade": 2,
+            "world": "castle",
+            "title": "კონკია",
+            "author": "კლასიკური ზღაპრის საბავშვო ვერსია",
+            "genre": "ზღაპარი",
+            "paragraphs": [
+                  "კონკია მძიმე შრომის მიუხედავად ინარჩუნებდა სიმშვიდეს, კეთილ გულსა და იმედს. თითოეული დეტალი ამ ამბავში მნიშვნელოვან როლს ასრულებს და მკითხველს თავიდანვე აინტერესებს, თუ როგორ განვითარდება მოვლენები.",
+                  "როცა სიკეთისა და დახმარების წყალობით სასახლის წვეულებაზე მოხვდა, თავისი თავაზიანობით ყველას მოაწონა თავი. გმირები სხვადასხვა გამოცდასა და ვითარებას ხვდებიან, სადაც ჩანს მათი ხასიათი, სიმამაცე და დაკვირვების უნარი.",
+                  "სირთულეების მიუხედავად, მან არ დაკარგა ღირსება და სითბო. გმირები სხვადასხვა გამოცდასა და ვითარებას ხვდებიან, სადაც ჩანს მათი ხასიათი, სიმამაცე და დაკვირვების უნარი.",
+                  "ზღაპარი გვახსენებს, რომ კეთილი გული ყოველთვის ფასდება. ეს გაკვეთილი მკაფიოდ გვაჩვენებს, რამდენად მნიშვნელოვანია სწორი გადაწყვეტილება და გულწრფელი დამოკიდებულება."
+            ],
+            "glossary": [
+                  {
+                        "word": "თავაზიანობა",
+                        "def": "ზრდილობიანი და პატივისცემით სავსე ქცევა."
+                  }
+            ]
+      },
+      {
+            "id": "g2-s09",
+            "grade": 2,
+            "world": "forest",
+            "title": "ფიფქია და შვიდი ჯუჯა",
+            "author": "კლასიკური ზღაპრის საბავშვო ვერსია",
+            "genre": "ზღაპარი",
+            "paragraphs": [
+                  "ტყის პატარა სახლში შვიდი შრომისმოყვარე ჯუჯა ცხოვრობდა. ფიფქიამ მათთან თავშესაფარი იპოვა და სახლის მოწესრიგებაში დაეხმარა. თითოეული დეტალი ამ ამბავში მნიშვნელოვან როლს ასრულებს და მკითხველს თავიდანვე აინტერესებს, თუ როგორ განვითარდება მოვლენები.",
+                  "ჯუჯებმა ფიფქიას სიფრთხილე ურჩიეს, განსაკუთრებით მაშინ, როცა სახლში მარტო რჩებოდა. გმირები სხვადასხვა გამოცდასა და ვითარებას ხვდებიან, სადაც ჩანს მათი ხასიათი, სიმამაცე და დაკვირვების უნარი.",
+                  "მეგობრების თანადგომითა და ყურადღებით საფრთხე დაიძლია. გმირები სხვადასხვა გამოცდასა და ვითარებას ხვდებიან, სადაც ჩანს მათი ხასიათი, სიმამაცე და დაკვირვების უნარი.",
+                  "ზღაპარი გვიჩვენებს, რომ მეგობრების ზრუნვა და სიფრთხილე დიდი ძალაა. ეს გაკვეთილი მკაფიოდ გვაჩვენებს, რამდენად მნიშვნელოვანია სწორი გადაწყვეტილება და გულწრფელი დამოკიდებულება."
+            ],
+            "glossary": [
+                  {
+                        "word": "თანადგომა",
+                        "def": "მხარდაჭერა და დახმარება გაჭირვებაში."
+                  }
+            ]
+      },
+      {
+            "id": "g2-s10",
+            "grade": 2,
+            "world": "castle",
+            "title": "მძინარე მზეთუნახავი",
+            "author": "კლასიკური ზღაპრის საბავშვო ვერსია",
+            "genre": "ზღაპარი",
+            "paragraphs": [
+                  "სასახლეში დიდი ხნით სიჩუმე და ძილი ჩამოწვა, თუმცა დრო და მოვლენები თავის გზას აგრძელებდა. თითოეული დეტალი ამ ამბავში მნიშვნელოვან როლს ასრულებს და მკითხველს თავიდანვე აინტერესებს, თუ როგორ განვითარდება მოვლენები.",
+                  "ბოლოს გამოჩნდა ადამიანი, რომელმაც გაბედულებითა და კეთილი განზრახვით გააღვიძა სასახლე. გმირები სხვადასხვა გამოცდასა და ვითარებას ხვდებიან, სადაც ჩანს მათი ხასიათი, სიმამაცე და დაკვირვების უნარი.",
+                  "ყველაფერი ისევ გაცოცხლდა და სიხარული დაბრუნდა. გმირები სხვადასხვა გამოცდასა და ვითარებას ხვდებიან, სადაც ჩანს მათი ხასიათი, სიმამაცე და დაკვირვების უნარი.",
+                  "ზღაპარი გვაჩვენებს, რომ სიკეთესა და გამბედაობას ცვლილებების მოტანა შეუძლია. ეს გაკვეთილი მკაფიოდ გვაჩვენებს, რამდენად მნიშვნელოვანია სწორი გადაწყვეტილება და გულწრფელი დამოკიდებულება."
+            ],
+            "glossary": [
+                  {
+                        "word": "განზრახვა",
+                        "def": "მიზანი ან ჩანაფიქრი, რისი გაკეთებაც გსურს."
+                  }
+            ]
+      },
+      {
+            "id": "g2-s11",
+            "grade": 2,
+            "world": "island",
+            "title": "ჯადოსნური ლამპარი",
+            "author": "აღმოსავლური ზღაპრის საბავშვო ვერსია",
+            "genre": "ჯადოსნური ამბავი",
+            "paragraphs": [
+                  "ახალგაზრდა ალადინმა ძველი ლამპარი იპოვა და აღმოაჩინა, რომ მასთან დაკავშირებული ჯინი დახმარებას სთავაზობდა. თითოეული დეტალი ამ ამბავში მნიშვნელოვან როლს ასრულებს და მკითხველს თავიდანვე აინტერესებს, თუ როგორ განვითარდება მოვლენები.",
+                  "მთავარი იყო არა მხოლოდ სურვილის ჩათქმა, არამედ იმის ცოდნა, რა იყო მართლაც სასარგებლო და გონივრული. გმირები სხვადასხვა გამოცდასა და ვითარებას ხვდებიან, სადაც ჩანს მათი ხასიათი, სიმამაცე და დაკვირვების უნარი.",
+                  "სწორი არჩევანითა და კეთილი საქმეებით მან ყველაფერი დაალაგა. გმირები სხვადასხვა გამოცდასა და ვითარებას ხვდებიან, სადაც ჩანს მათი ხასიათი, სიმამაცე და დაკვირვების უნარი.",
+                  "ამბავი გვასწავლის, რომ სურვილის შესრულებასთან ერთად გონიერებაცაა საჭირო. ეს გაკვეთილი მკაფიოდ გვაჩვენებს, რამდენად მნიშვნელოვანია სწორი გადაწყვეტილება და გულწრფელი დამოკიდებულება."
+            ],
+            "glossary": [
+                  {
+                        "word": "გონიერება",
+                        "def": "საღი აზრი და სწორი გადაწყვეტილების მიღების უნარი."
+                  }
+            ]
+      },
+      {
+            "id": "g2-s12",
+            "grade": 2,
+            "world": "labyrinth",
+            "title": "მამაცი პატარა მკერავი",
+            "author": "ძმები გრიმების ზღაპრის საბავშვო ვერსია",
+            "genre": "ზღაპარი",
+            "paragraphs": [
+                  "პატარა მკერავი თავისი საქმით იყო დაკავებული და როცა რთულ გამოწვევებს შეხვდა, არ დაიბნა. თითოეული დეტალი ამ ამბავში მნიშვნელოვან როლს ასრულებს და მკითხველს თავიდანვე აინტერესებს, თუ როგორ განვითარდება მოვლენები.",
+                  "მან მოხერხებულობითა და სიმშვიდით აჯობა დიდ მეტოქეებს. გმირები სხვადასხვა გამოცდასა და ვითარებას ხვდებიან, სადაც ჩანს მათი ხასიათი, სიმამაცე და დაკვირვების უნარი.",
+                  "გამბედაობამ და სწორმა გათვლამ მას წარმატება მოუტანა. გმირები სხვადასხვა გამოცდასა და ვითარებას ხვდებიან, სადაც ჩანს მათი ხასიათი, სიმამაცე და დაკვირვების უნარი.",
+                  "ზღაპარი გვიჩვენებს, რომ სიმამაცე ხშირად გონებაში იწყება. ეს გაკვეთილი მკაფიოდ გვაჩვენებს, რამდენად მნიშვნელოვანია სწორი გადაწყვეტილება და გულწრფელი დამოკიდებულება."
+            ],
+            "glossary": [
+                  {
+                        "word": "გამოწვევა",
+                        "def": "რთული ამოცანა ან სიტუაცია, რომელიც გამბედაობასა და მოქმედებას მოითხოვს."
+                  }
+            ]
+      },
+      {
+            "id": "g2-s13",
+            "grade": 2,
+            "world": "forest",
+            "title": "მგელი და შვიდი ციკანი",
+            "author": "კლასიკური ზღაპრის საბავშვო ვერსია",
+            "genre": "ზღაპარი",
+            "paragraphs": [
+                  "დედა თხამ შვიდ ციკანს დაუბარა, რომ სახლის კარი მხოლოდ დედის ხმისა და ნიშნის ცნობისას გაეღოთ. თითოეული დეტალი ამ ამბავში მნიშვნელოვან როლს ასრულებს და მკითხველს თავიდანვე აინტერესებს, თუ როგორ განვითარდება მოვლენები.",
+                  "მგელმა ხმის შეცვლა სცადა, მაგრამ ყველაზე პატარა ციკანმა დეტალი შეამჩნია. გმირები სხვადასხვა გამოცდასა და ვითარებას ხვდებიან, სადაც ჩანს მათი ხასიათი, სიმამაცე და დაკვირვების უნარი.",
+                  "როცა დედა თხა დაბრუნდა, ციკანთა ერთობლივი სიფრთხილით ყველაფერი კარგად დასრულდა. გმირები სხვადასხვა გამოცდასა და ვითარებას ხვდებიან, სადაც ჩანს მათი ხასიათი, სიმამაცე და დაკვირვების უნარი.",
+                  "ზღაპარი გვასწავლის დეტალებზე დაკვირვებასა და წესების დაცვას. ეს გაკვეთილი მკაფიოდ გვაჩვენებს, რამდენად მნიშვნელოვანია სწორი გადაწყვეტილება და გულწრფელი დამოკიდებულება."
+            ],
+            "glossary": [
+                  {
+                        "word": "დაბარა",
+                        "def": "მითითება ან დავალება მისცა წასვლის წინ."
+                  }
+            ]
+      },
+      {
+            "id": "g2-s14",
+            "grade": 2,
+            "world": "friendship",
+            "title": "მოხუცი და მისი შვილიშვილები",
+            "author": "სულხან-საბა ორბელიანის იგავის („ძალა ერთობაშია“) საბავშვო ვერსია",
+            "genre": "იგავი",
+            "paragraphs": [
+                  "ბრძენმა მოხუცმა შვილიშვილებს ისრების კონა მიაწოდა და სთხოვა, ერთად შეკრული ისრები გაეტეხათ. თითოეული დეტალი ამ ამბავში მნიშვნელოვან როლს ასრულებს და მკითხველს თავიდანვე აინტერესებს, თუ როგორ განვითარდება მოვლენები.",
+                  "ვერცერთმა ვერ შეძლო კონის გატეხვა, ხოლო როცა თითო-თითო ისარი აიღეს, ადვილად გადატყდა. გმირები სხვადასხვა გამოცდასა და ვითარებას ხვდებიან, სადაც ჩანს მათი ხასიათი, სიმამაცე და დაკვირვების უნარი.",
+                  "მოხუცმა აუხსნა, რომ ერთად დგომა და შეთანხმება დიდ ძალას ქმნის. გმირები სხვადასხვა გამოცდასა და ვითარებას ხვდებიან, სადაც ჩანს მათი ხასიათი, სიმამაცე და დაკვირვების უნარი.",
+                  "ამბავი გვახსენებს, რომ ერთობლივი ძალისხმევა ყველაზე მტკიცეა. ეს გაკვეთილი მკაფიოდ გვაჩვენებს, რამდენად მნიშვნელოვანია სწორი გადაწყვეტილება და გულწრფელი დამოკიდებულება."
+            ],
+            "glossary": [
+                  {
+                        "word": "კონა",
+                        "def": "ერთად შეკრული ნივთების შეკვრა."
+                  }
+            ]
+      },
+      {
+            "id": "g2-s15",
+            "grade": 2,
+            "world": "island",
+            "title": "ოქროს თევზი",
+            "author": "ალექსანდრე პუშკინის ზღაპრის საბავშვო ვერსია",
+            "genre": "ზღაპარი",
+            "paragraphs": [
+                  "მებადურმა ზღვაში ოქროს თევზი დაიჭირა, რომელმაც ადამიანის ხმით სთხოვა, უკან გამიშვიო. მებადურმა თევზი უანგაროდ გაუშვა. თითოეული დეტალი ამ ამბავში მნიშვნელოვან როლს ასრულებს და მკითხველს თავიდანვე აინტერესებს, თუ როგორ განვითარდება მოვლენები.",
+                  "მისი მეუღლე კი სულ უფრო დიდ და გაუმაძღარ სურვილებს ითხოვდა. გმირები სხვადასხვა გამოცდასა და ვითარებას ხვდებიან, სადაც ჩანს მათი ხასიათი, სიმამაცე და დაკვირვების უნარი.",
+                  "როცა ზომიერება და მადლიერება დაიკარგა, ზღვაც აღელდა და ყველაფერი საწყის მდგომარეობას დაუბრუნდა. გმირები სხვადასხვა გამოცდასა და ვითარებას ხვდებიან, სადაც ჩანს მათი ხასიათი, სიმამაცე და დაკვირვების უნარი.",
+                  "ზღაპარი გვასწავლის ზომიერებასა და იმის დაფასებას, რაც გვაქვს. ეს გაკვეთილი მკაფიოდ გვაჩვენებს, რამდენად მნიშვნელოვანია სწორი გადაწყვეტილება და გულწრფელი დამოკიდებულება."
+            ],
+            "glossary": [
+                  {
+                        "word": "ზომიერება",
+                        "def": "სურვილებისა და მოქმედების გონივრული საზღვრის დაცვა."
+                  }
+            ]
+      },
+      {
+            "id": "g3-s01",
+            "grade": 3,
+            "world": "labyrinth",
+            "title": "კოპალა",
+            "author": "ქართული ხალხური გადმოცემის საბავშვო ვერსია",
+            "genre": "ქართული ლიტერატურა / გადმოცემა",
+            "paragraphs": [
+                  "ქართულ ხალხურ გადმოცემაში კოპალა გამბედაობის, სიმართლისა და სუსტის დაცვის სიმბოლოდ გვევლინება. თითოეული დეტალი ამ ამბავში მნიშვნელოვან როლს ასრულებს და მკითხველს თავიდანვე აინტერესებს, თუ როგორ განვითარდება მოვლენები.",
+                  "იგი არ ერიდება რთულ გზას, როცა საქმე სამართლიანობასა და ადამიანების დახმარებას ეხება. გმირები სხვადასხვა გამოცდასა და ვითარებას ხვდებიან, სადაც ჩანს მათი ხასიათი, სიმამაცე და დაკვირვების უნარი.",
+                  "მისი თავგადასავალი ბავშვებს აფიქრებს სიმამაცის ნამდვილ არსზე — რომ ძალა კეთილ მიზანს უნდა ემსახურებოდეს. გმირები სხვადასხვა გამოცდასა და ვითარებას ხვდებიან, სადაც ჩანს მათი ხასიათი, სიმამაცე და დაკვირვების უნარი.",
+                  "ეს ამბავი ხალხურ სიბრძნესა და მებრძოლ სულისკვეთებას აერთიანებს. ეს გაკვეთილი მკაფიოდ გვაჩვენებს, რამდენად მნიშვნელოვანია სწორი გადაწყვეტილება და გულწრფელი დამოკიდებულება."
+            ],
+            "glossary": [
+                  {
+                        "word": "სიმბოლო",
+                        "def": "ნიშანი ან სახე, რომელიც რაიმე იდეას ან თვისებას გამოხატავს."
+                  }
+            ]
+      },
+      {
+            "id": "g3-s02",
+            "grade": 3,
+            "world": "forest",
+            "title": "შვლის ნუკრის ნაამბობი",
+            "author": "ვაჟა-ფშაველას მოთხრობის მოტივებზე",
+            "genre": "ქართული ლიტერატურა",
+            "paragraphs": [
+                  "პატარა შვლის ნუკრი ტყის სითბოსა და დედის მზრუნველობაში იზრდებოდა, სადაც ბუნების ყოველი ხმა ახალ აღმოჩენას ჰგავდა. თითოეული დეტალი ამ ამბავში მნიშვნელოვან როლს ასრულებს და მკითხველს თავიდანვე აინტერესებს, თუ როგორ განვითარდება მოვლენები.",
+                  "როცა საფრთხე და ტკივილი გამოცადა, ნუკრმა მწარედ შეიგრძნო დედის დაკარგვა და ბუნებაში თავისი ადგილი. გმირები სხვადასხვა გამოცდასა და ვითარებას ხვდებიან, სადაც ჩანს მათი ხასიათი, სიმამაცე და დაკვირვების უნარი.",
+                  "მოთხრობა ღრმა თანაგრძნობას იწვევს ცოცხალი ბუნებისა და უმწეო არსების მიმართ. გმირები სხვადასხვა გამოცდასა და ვითარებას ხვდებიან, სადაც ჩანს მათი ხასიათი, სიმამაცე და დაკვირვების უნარი.",
+                  "ვაჟა-ფშაველას ეს ნაწარმოები გვასწავლის ბუნების სიყვარულსა და პასუხისმგებლობას. ეს გაკვეთილი მკაფიოდ გვაჩვენებს, რამდენად მნიშვნელოვანია სწორი გადაწყვეტილება და გულწრფელი დამოკიდებულება."
+            ],
+            "glossary": [
+                  {
+                        "word": "თანაგრძნობა",
+                        "def": "სხვისი ტკივილისა და განცდის გულწრფელი გაზიარება."
+                  }
+            ]
+      },
+      {
+            "id": "g3-s03",
+            "grade": 3,
+            "world": "friendship",
+            "title": "იავნანამ რა ჰქმნა?! (შერჩეული მონაკვეთები)",
+            "author": "იაკობ გოგებაშვილის მოთხრობის შერჩეული მონაკვეთების მიხედვით",
+            "genre": "ქართული ლიტერატურა",
+            "paragraphs": [
+                  "მოთხრობის შერჩეულ მონაკვეთებში მოთხრობილია პატარა ქეთოს ამბავი, რომელიც მშობლიურ სახლსა და დედის სიმღერას მოსწყდა. თითოეული დეტალი ამ ამბავში მნიშვნელოვან როლს ასრულებს და მკითხველს თავიდანვე აინტერესებს, თუ როგორ განვითარდება მოვლენები.",
+                  "წლების შემდეგ სწორედ დედის მიერ ნამღერმა „იავნანამ“ გააღვიძა მის მეხსიერებაში დავიწყებული სითბო და წარსული. გმირები სხვადასხვა გამოცდასა და ვითარებას ხვდებიან, სადაც ჩანს მათი ხასიათი, სიმამაცე და დაკვირვების უნარი.",
+                  "მშობლიური სიტყვისა და დედის სიყვარულის ძალამ ყველა დაბრკოლება გადალახა. გმირები სხვადასხვა გამოცდასა და ვითარებას ხვდებიან, სადაც ჩანს მათი ხასიათი, სიმამაცე და დაკვირვების უნარი.",
+                  "ეს ნაწარმოები გვაფიქრებს მეხსიერების, ოჯახისა და მშობლიური კულტურის მნიშვნელობაზე. ეს გაკვეთილი მკაფიოდ გვაჩვენებს, რამდენად მნიშვნელოვანია სწორი გადაწყვეტილება და გულწრფელი დამოკიდებულება."
+            ],
+            "glossary": [
+                  {
+                        "word": "მეხსიერება",
+                        "def": "წარსულის ამბებისა და განცდების შენახვისა და გახსენების უნარი."
+                  }
+            ]
+      },
+      {
+            "id": "g3-s04",
+            "grade": 3,
+            "world": "labyrinth",
+            "title": "ალისა საოცრებათა ქვეყანაში — შერჩეული თავები",
+            "author": "ლუის კეროლის მოთხრობის შერჩეული თავების მიხედვით",
+            "genre": "ფანტასტიკა / თავგადასავალი",
+            "paragraphs": [
+                  "ცნობისმოყვარე ალისა უჩვეულო სამყაროში ხვდება, სადაც ზომები იცვლება და მოვლენები მოულოდნელ ლოგიკას მიჰყვება. თითოეული დეტალი ამ ამბავში მნიშვნელოვან როლს ასრულებს და მკითხველს თავიდანვე აინტერესებს, თუ როგორ განვითარდება მოვლენები.",
+                  "შერჩეულ თავებში ალისა სწავლობს კითხვების დასმას, დაკვირვებასა და სიმშვიდის შენარჩუნებას. გმირები სხვადასხვა გამოცდასა და ვითარებას ხვდებიან, სადაც ჩანს მათი ხასიათი, სიმამაცე და დაკვირვების უნარი.",
+                  "უცნაურ პერსონაჟებთან შეხვედრა მას ახალ შეხედულებებს აძლევს. გმირები სხვადასხვა გამოცდასა და ვითარებას ხვდებიან, სადაც ჩანს მათი ხასიათი, სიმამაცე და დაკვირვების უნარი.",
+                  "მოთხრობა ავითარებს წარმოსახვასა და კრიტიკულ დაკვირვებას. ეს გაკვეთილი მკაფიოდ გვაჩვენებს, რამდენად მნიშვნელოვანია სწორი გადაწყვეტილება და გულწრფელი დამოკიდებულება."
+            ],
+            "glossary": [
+                  {
+                        "word": "ცნობისმოყვარეობა",
+                        "def": "ახლის გაგებისა და შესწავლის ძლიერი სურვილი."
+                  }
+            ]
+      },
+      {
+            "id": "g3-s05",
+            "grade": 3,
+            "world": "friendship",
+            "title": "ვინი პუჰი — შერჩეული ამბები",
+            "author": "ალან მილნის მოთხრობის შერჩეული ამბების მიხედვით",
+            "genre": "მეგობრობა / იუმორი",
+            "paragraphs": [
+                  "ასჰექტარიან ტყეში ვინი პუჰი და მისი მეგობრები — გოჭუნა, იო-იო და კურდღელი — ყოველდღიურ ამბებს თავისებური იუმორითა და სითბოთი ხვდებიან. თითოეული დეტალი ამ ამბავში მნიშვნელოვან როლს ასრულებს და მკითხველს თავიდანვე აინტერესებს, თუ როგორ განვითარდება მოვლენები.",
+                  "შერჩეულ ამბებში ჩანს, როგორ ეხმარებიან მეგობრები ერთმანეთს, თუნდაც პატარა გაუგებრობები შეხვდეთ. გმირები სხვადასხვა გამოცდასა და ვითარებას ხვდებიან, სადაც ჩანს მათი ხასიათი, სიმამაცე და დაკვირვების უნარი.",
+                  "პუჰის მარტივი და კეთილი მსჯელობა ხშირად ზუსტად გამოხატავს მეგობრობის არსს. გმირები სხვადასხვა გამოცდასა და ვითარებას ხვდებიან, სადაც ჩანს მათი ხასიათი, სიმამაცე და დაკვირვების უნარი.",
+                  "ამბები ბავშვებს გულწრფელობასა და ურთიერთპატივისცემას ასწავლის. ეს გაკვეთილი მკაფიოდ გვაჩვენებს, რამდენად მნიშვნელოვანია სწორი გადაწყვეტილება და გულწრფელი დამოკიდებულება."
+            ],
+            "glossary": [
+                  {
+                        "word": "გულწრფელობა",
+                        "def": "სიმართლისა და ნამდვილი გრძნობის დაუფარავად გამოხატვა."
+                  }
+            ]
+      },
+      {
+            "id": "g3-s06",
+            "grade": 3,
+            "world": "galaxy",
+            "title": "პატარა უფლისწული — ადაპტირებული ვერსია",
+            "author": "ანტუან დე სენტ-ეგზიუპერის მოთხრობის ადაპტირებული ვერსია",
+            "genre": "ფილოსოფიური ზღაპარი",
+            "paragraphs": [
+                  "პატარა უფლისწული თავის პატარა პლანეტას უვლის, სანამ სხვადასხვა პლანეტაზე მოგზაურობას გადაწყვეტს. თითოეული დეტალი ამ ამბავში მნიშვნელოვან როლს ასრულებს და მკითხველს თავიდანვე აინტერესებს, თუ როგორ განვითარდება მოვლენები.",
+                  "გზად იგი ხვდება პერსონაჟებს და სვამს კითხვებს, რომლებიც ადამიანის ნამდვილ ღირებულებებზე გვაფიქრებს. გმირები სხვადასხვა გამოცდასა და ვითარებას ხვდებიან, სადაც ჩანს მათი ხასიათი, სიმამაცე და დაკვირვების უნარი.",
+                  "მელასთან შეხვედრა მას ასწავლის მოთმინებას, პასუხისმგებლობასა და იმას, რომ მთავარი გულით შეიცნობა. გმირები სხვადასხვა გამოცდასა და ვითარებას ხვდებიან, სადაც ჩანს მათი ხასიათი, სიმამაცე და დაკვირვების უნარი.",
+                  "ადაპტირებული ვერსია მარტივად და ღრმად აწვდის მკითხველს მეგობრობისა და ზრუნვის აზრს. ეს გაკვეთილი მკაფიოდ გვაჩვენებს, რამდენად მნიშვნელოვანია სწორი გადაწყვეტილება და გულწრფელი დამოკიდებულება."
+            ],
+            "glossary": [
+                  {
+                        "word": "პასუხისმგებლობა",
+                        "def": "მზრუნველობა და ვალდებულება იმის მიმართ, რასაც მოიშინაურებ ან დაუახლოვდები."
+                  }
+            ]
+      },
+      {
+            "id": "g3-s07",
+            "grade": 3,
+            "world": "castle",
+            "title": "თოვლის დედოფალი — ადაპტირებული ვერსია",
+            "author": "ჰანს კრისტიან ანდერსენის ზღაპრის ადაპტირებული ვერსია",
+            "genre": "ზღაპარი / თავგადასავალი",
+            "paragraphs": [
+                  "გერდა გადაწყვეტს, შორეულ გზას გაუდგეს, რათა მეგობარი კაი იპოვოს და თოვლის დედოფლის ცივი სამეფოდან დაიხსნას. თითოეული დეტალი ამ ამბავში მნიშვნელოვან როლს ასრულებს და მკითხველს თავიდანვე აინტერესებს, თუ როგორ განვითარდება მოვლენები.",
+                  "გზაზე მას სხვადასხვა ადამიანი და ცხოველი ხვდება, რომელთა დახმარებითაც წინ მიიწევს. გმირები სხვადასხვა გამოცდასა და ვითარებას ხვდებიან, სადაც ჩანს მათი ხასიათი, სიმამაცე და დაკვირვების უნარი.",
+                  "გერდას გამძლეობა და ერთგულება ყველაზე ცივ გულსაც ალღოს უღებს. გმირები სხვადასხვა გამოცდასა და ვითარებას ხვდებიან, სადაც ჩანს მათი ხასიათი, სიმამაცე და დაკვირვების უნარი.",
+                  "ზღაპარი გვიჩვენებს, რომ ნამდვილი მეგობრობა სიცივესა და შიშს ამარცხებს. ეს გაკვეთილი მკაფიოდ გვაჩვენებს, რამდენად მნიშვნელოვანია სწორი გადაწყვეტილება და გულწრფელი დამოკიდებულება."
+            ],
+            "glossary": [
+                  {
+                        "word": "ერთგულება",
+                        "def": "მეგობრის ან პირობის უცვლელი მხარდაჭერა რთულ დროს."
+                  }
+            ]
+      },
+      {
+            "id": "g3-s08",
+            "grade": 3,
+            "world": "castle",
+            "title": "სამი ძმა",
+            "author": "ქართული ხალხური ზღაპრის საბავშვო ვერსია",
+            "genre": "ქართული ხალხური ზღაპარი",
+            "paragraphs": [
+                  "სამმა ძმამ სხვადასხვა უნარი და გამოცდილება შეიძინა, რათა საერთო საქმესა და ერთმანეთს გამოსდგომოდნენ. თითოეული დეტალი ამ ამბავში მნიშვნელოვან როლს ასრულებს და მკითხველს თავიდანვე აინტერესებს, თუ როგორ განვითარდება მოვლენები.",
+                  "როცა განსაცდელი დადგა, თითოეულმა თავისი ცოდნა და შესაძლებლობა სწორ დროს გამოიყენა. გმირები სხვადასხვა გამოცდასა და ვითარებას ხვდებიან, სადაც ჩანს მათი ხასიათი, სიმამაცე და დაკვირვების უნარი.",
+                  "ძმების შეთანხმებულმა მოქმედებამ რთული ამოცანა წარმატებით გადააჭრევინა. გმირები სხვადასხვა გამოცდასა და ვითარებას ხვდებიან, სადაც ჩანს მათი ხასიათი, სიმამაცე და დაკვირვების უნარი.",
+                  "ხალხური ზღაპარი გვიჩვენებს, რომ სხვადასხვა ნიჭის გაერთიანება დიდ შედეგს იძლევა. ეს გაკვეთილი მკაფიოდ გვაჩვენებს, რამდენად მნიშვნელოვანია სწორი გადაწყვეტილება და გულწრფელი დამოკიდებულება."
+            ],
+            "glossary": [
+                  {
+                        "word": "შეთანხმებული",
+                        "def": "ერთობლივად შეჯერებული და კოორდინირებული."
+                  }
+            ]
+      },
+      {
+            "id": "g3-s09",
+            "grade": 3,
+            "world": "castle",
+            "title": "მაკნატუნა",
+            "author": "ერნსტ თეოდორ ამადეუს ჰოფმანის ზღაპრის საბავშვო ვერსია",
+            "genre": "ზღაპარი",
+            "paragraphs": [
+                  "საშობაო საჩუქრად მიღებული მაკნატუნა მარისთვის განსაკუთრებულ მეგობრად იქცევა. თითოეული დეტალი ამ ამბავში მნიშვნელოვან როლს ასრულებს და მკითხველს თავიდანვე აინტერესებს, თუ როგორ განვითარდება მოვლენები.",
+                  "ჯადოსნურ თავგადასავალში მარი მაკნატუნას მხარში უდგება და გამბედაობას იჩენს. გმირები სხვადასხვა გამოცდასა და ვითარებას ხვდებიან, სადაც ჩანს მათი ხასიათი, სიმამაცე და დაკვირვების უნარი.",
+                  "სიმამაცე და კეთილი გული სათამაშოების სამყაროში ჰარმონიას აღადგენს. გმირები სხვადასხვა გამოცდასა და ვითარებას ხვდებიან, სადაც ჩანს მათი ხასიათი, სიმამაცე და დაკვირვების უნარი.",
+                  "ამბავი ბავშვებს ფანტაზიის, ერთგულებისა და თანადგომის მნიშვნელობაზე აფიქრებს. ეს გაკვეთილი მკაფიოდ გვაჩვენებს, რამდენად მნიშვნელოვანია სწორი გადაწყვეტილება და გულწრფელი დამოკიდებულება."
+            ],
+            "glossary": [
+                  {
+                        "word": "ჰარმონია",
+                        "def": "თანხმობა, წესრიგი და სიმშვიდე."
+                  }
+            ]
+      },
+      {
+            "id": "g3-s10",
+            "grade": 3,
+            "world": "galaxy",
+            "title": "პიტერ პენი — ადაპტირებული ვერსია",
+            "author": "ჯეიმს მეთიუ ბარის მოთხრობის ადაპტირებული ვერსია",
+            "genre": "თავგადასავალი / ფანტასტიკა",
+            "paragraphs": [
+                  "პიტერ პენი და დარლინგების და-ძმა არარსებობის ქვეყანაში მიემგზავრებიან, სადაც ბევრი საინტერესო თავგადასავალი ელით. თითოეული დეტალი ამ ამბავში მნიშვნელოვან როლს ასრულებს და მკითხველს თავიდანვე აინტერესებს, თუ როგორ განვითარდება მოვლენები.",
+                  "გუნდურ თამაშსა და გამოცდებში ბავშვები სწავლობენ, როდის არის საჭირო სიხალისე და როდის — პასუხისმგებლობა. გმირები სხვადასხვა გამოცდასა და ვითარებას ხვდებიან, სადაც ჩანს მათი ხასიათი, სიმამაცე და დაკვირვების უნარი.",
+                  "ვენდის მზრუნველობა ყველას აერთიანებს და სახლისა და ოჯახის ფასს შეახსენებს. გმირები სხვადასხვა გამოცდასა და ვითარებას ხვდებიან, სადაც ჩანს მათი ხასიათი, სიმამაცე და დაკვირვების უნარი.",
+                  "ადაპტირებული ამბავი აერთიანებს თავგადასავალსა და ზრუნვის გაკვეთილს. ეს გაკვეთილი მკაფიოდ გვაჩვენებს, რამდენად მნიშვნელოვანია სწორი გადაწყვეტილება და გულწრფელი დამოკიდებულება."
+            ],
+            "glossary": [
+                  {
+                        "word": "სიხალისე",
+                        "def": "მხიარული და ენერგიული განწყობა."
+                  }
+            ]
+      },
+      {
+            "id": "g3-s11",
+            "grade": 3,
+            "world": "island",
+            "title": "ტომ სოიერი — შერჩეული თავები",
+            "author": "მარკ ტვენის მოთხრობის შერჩეული თავების მიხედვით",
+            "genre": "თავგადასავალი",
+            "paragraphs": [
+                  "ტომ სოიერი მუდამ ახალ თავგადასავალს ეძებს და თანატოლებს თავისი გამომგონებლური იდეებით იზიდავს. თითოეული დეტალი ამ ამბავში მნიშვნელოვან როლს ასრულებს და მკითხველს თავიდანვე აინტერესებს, თუ როგორ განვითარდება მოვლენები.",
+                  "შერჩეულ თავებში ჩანს, როგორ აქცევს ტომი მოსაწყენ საქმეს საინტერესო თამაშად, თუმცა ზოგჯერ შეცდომებსაც უშვებს. გმირები სხვადასხვა გამოცდასა და ვითარებას ხვდებიან, სადაც ჩანს მათი ხასიათი, სიმამაცე და დაკვირვების უნარი.",
+                  "გამოცდილება ტომს ასწავლის, რომ სიმართლესა და მეგობრების დაცვას დიდი მნიშვნელობა აქვს. გმირები სხვადასხვა გამოცდასა და ვითარებას ხვდებიან, სადაც ჩანს მათი ხასიათი, სიმამაცე და დაკვირვების უნარი.",
+                  "მოთხრობა სახალისო ფორმით გვაჩვენებს ზრდისა და დაკვირვების პროცესს. ეს გაკვეთილი მკაფიოდ გვაჩვენებს, რამდენად მნიშვნელოვანია სწორი გადაწყვეტილება და გულწრფელი დამოკიდებულება."
+            ],
+            "glossary": [
+                  {
+                        "word": "გამომგონებლური",
+                        "def": "ახალი იდეებისა და ხერხების მომფიქრებელი."
+                  }
+            ]
+      },
+      {
+            "id": "g3-s12",
+            "grade": 3,
+            "world": "forest",
+            "title": "ჰაიდი — ადაპტირებული ვერსია",
+            "author": "იოჰანა სპირის მოთხრობის ადაპტირებული ვერსია",
+            "genre": "მოთხრობა ბუნებასა და მეგობრობაზე",
+            "paragraphs": [
+                  "მთებში გაზრდილი ჰაიდი სუფთა ჰაერის, მთებისა და ცხოველების სიყვარულით გამოირჩევა. თითოეული დეტალი ამ ამბავში მნიშვნელოვან როლს ასრულებს და მკითხველს თავიდანვე აინტერესებს, თუ როგორ განვითარდება მოვლენები.",
+                  "როცა ქალაქში უწევს ცხოვრება, მისი გულწრფელობა და სითბო გარშემომყოფებსაც ცვლის. გმირები სხვადასხვა გამოცდასა და ვითარებას ხვდებიან, სადაც ჩანს მათი ხასიათი, სიმამაცე და დაკვირვების უნარი.",
+                  "მთებში დაბრუნებისას ჰაიდი კიდევ უფრო აფასებს ბუნებასა და ახლობლებს. გმირები სხვადასხვა გამოცდასა და ვითარებას ხვდებიან, სადაც ჩანს მათი ხასიათი, სიმამაცე და დაკვირვების უნარი.",
+                  "ადაპტირებული ვერსია ხაზს უსვამს ბუნებასთან სიახლოვესა და გულისხმიერებას. ეს გაკვეთილი მკაფიოდ გვაჩვენებს, რამდენად მნიშვნელოვანია სწორი გადაწყვეტილება და გულწრფელი დამოკიდებულება."
+            ],
+            "glossary": [
+                  {
+                        "word": "გულისხმიერება",
+                        "def": "სხვისი მდგომარეობის გაგება და თანაგრძნობა."
+                  }
+            ]
+      },
+      {
+            "id": "g3-s13",
+            "grade": 3,
+            "world": "forest",
+            "title": "ბემბი — ადაპტირებული ვერსია",
+            "author": "ფელიქს ზალტენის მოთხრობის ადაპტირებული ვერსია",
+            "genre": "ცხოველთა მოთხრობა",
+            "paragraphs": [
+                  "პატარა შველი ბემბი ტყეში პირველ ნაბიჯებს დგამს და სწავლობს მცენარეების, ფრინველებისა და სეზონების ცვლას. თითოეული დეტალი ამ ამბავში მნიშვნელოვან როლს ასრულებს და მკითხველს თავიდანვე აინტერესებს, თუ როგორ განვითარდება მოვლენები.",
+                  "ტყის ცხოვრება მას ასწავლის სიფრთხილეს, მოთმინებასა და გამძლეობას. გმირები სხვადასხვა გამოცდასა და ვითარებას ხვდებიან, სადაც ჩანს მათი ხასიათი, სიმამაცე და დაკვირვების უნარი.",
+                  "დროთა განმავლობაში ბემბი უფრო ძლიერი და დამოუკიდებელი ხდება. გმირები სხვადასხვა გამოცდასა და ვითარებას ხვდებიან, სადაც ჩანს მათი ხასიათი, სიმამაცე და დაკვირვების უნარი.",
+                  "მოთხრობა ბავშვებს ბუნების კანონზომიერების გაგებასა და პატივისცემაში ეხმარება. ეს გაკვეთილი მკაფიოდ გვაჩვენებს, რამდენად მნიშვნელოვანია სწორი გადაწყვეტილება და გულწრფელი დამოკიდებულება."
+            ],
+            "glossary": [
+                  {
+                        "word": "გამძლეობა",
+                        "def": "სირთულეებისა და დატვირთვის მშვიდად გადატანის უნარი."
+                  }
+            ]
+      },
+      {
+            "id": "g3-s14",
+            "grade": 3,
+            "world": "galaxy",
+            "title": "კარლსონი, რომელიც სახურავზე ცხოვრობს",
+            "author": "ასტრიდ ლინდგრენის მოთხრობის მიხედვით",
+            "genre": "იუმორი / ფანტასტიკა",
+            "paragraphs": [
+                  "სახურავის პატარა სახლში მცხოვრები კარლსონი თავდაჯერებული, მხიარული და მოულოდნელი იდეებით სავსე პერსონაჟია. თითოეული დეტალი ამ ამბავში მნიშვნელოვან როლს ასრულებს და მკითხველს თავიდანვე აინტერესებს, თუ როგორ განვითარდება მოვლენები.",
+                  "სვიტესთან მეგობრობისას ის ხშირად ქმნის ხმაურიან თავგადასავლებს, მაგრამ სირთულისას მეგობრის მხარდაჭერაც ჩნდება. გმირები სხვადასხვა გამოცდასა და ვითარებას ხვდებიან, სადაც ჩანს მათი ხასიათი, სიმამაცე და დაკვირვების უნარი.",
+                  "ამბავი ეხმარება მკითხველს, გაარჩიოს ხუმრობა, ტრაბახი და ნამდვილი მეგობრობა. გმირები სხვადასხვა გამოცდასა და ვითარებას ხვდებიან, სადაც ჩანს მათი ხასიათი, სიმამაცე და დაკვირვების უნარი.",
+                  "იუმორით სავსე ტექსტი კითხვას უფრო სახალისოსა და ცოცხალს ხდის. ეს გაკვეთილი მკაფიოდ გვაჩვენებს, რამდენად მნიშვნელოვანია სწორი გადაწყვეტილება და გულწრფელი დამოკიდებულება."
+            ],
+            "glossary": [
+                  {
+                        "word": "ტრაბახი",
+                        "def": "საკუთარი თავის ან შესაძლებლობების გადაჭარბებული ქება."
+                  }
+            ]
+      },
+      {
+            "id": "g3-s15",
+            "grade": 3,
+            "world": "forest",
+            "title": "მაუგლი — შერჩეული ამბები",
+            "author": "რედიარდ კიპლინგის მოთხრობის შერჩეული ამბების მიხედვით",
+            "genre": "თავგადასავალი / ცხოველთა მოთხრობა",
+            "paragraphs": [
+                  "ჯუნგლებში გაზრდილი მაუგლი სწავლობს ტყის წესებს, დაკვირვებასა და სხვადასხვა ბინადრის თვისებების ცნობას. თითოეული დეტალი ამ ამბავში მნიშვნელოვან როლს ასრულებს და მკითხველს თავიდანვე აინტერესებს, თუ როგორ განვითარდება მოვლენები.",
+                  "შერჩეულ ამბებში მაუგლის ერთგული მასწავლებლები და მეგობრები ეხმარებიან, რომ გაიგოს, სად არის მისი ადგილი. გმირები სხვადასხვა გამოცდასა და ვითარებას ხვდებიან, სადაც ჩანს მათი ხასიათი, სიმამაცე და დაკვირვების უნარი.",
+                  "წესების პატივისცემა და გამბედაობა მას რთულ სიტუაციებში გზას უჩვენებს. გმირები სხვადასხვა გამოცდასა და ვითარებას ხვდებიან, სადაც ჩანს მათი ხასიათი, სიმამაცე და დაკვირვების უნარი.",
+                  "ამბები გვიჩვენებს, რამდენად მნიშვნელოვანია ცოდნა, წესრიგი და ერთგულება. ეს გაკვეთილი მკაფიოდ გვაჩვენებს, რამდენად მნიშვნელოვანია სწორი გადაწყვეტილება და გულწრფელი დამოკიდებულება."
+            ],
+            "glossary": [
+                  {
+                        "word": "წესრიგი",
+                        "def": "დადგენილი წესების დაცვა და მოწესრიგებული ყოფა."
+                  }
+            ]
+      },
+      {
+            "id": "g4-s01",
+            "grade": 4,
+            "world": "labyrinth",
+            "title": "ჩიპოლინო",
+            "author": "ჯანი როდარის მოთხრობის საბავშვო ვერსია",
+            "genre": "ზღაპარი / იუმორი",
+            "paragraphs": [
+                  "პატარა ხახვის ბიჭუნა ჩიპოლინო გამოირჩევა სიმართლის სიყვარულით, სიმამაცითა და უსამართლობის წინააღმდეგ დგომით. თითოეული დეტალი ამ ამბავში მნიშვნელოვან როლს ასრულებს და მკითხველს თავიდანვე აინტერესებს, თუ როგორ განვითარდება მოვლენები.",
+                  "იგი იძენს მრავალ მეგობარს, რომლებიც ერთად იცავენ ღირსებასა და ურთიერთდახმარებას. გმირები სხვადასხვა გამოცდასა და ვითარებას ხვდებიან, სადაც ჩანს მათი ხასიათი, სიმამაცე და დაკვირვების უნარი.",
+                  "მოთხრობის იუმორი და ცოცხალი სახეები ბავშვებს აფიქრებს სამართლიანობასა და სოლიდარობაზე. გმირები სხვადასხვა გამოცდასა და ვითარებას ხვდებიან, სადაც ჩანს მათი ხასიათი, სიმამაცე და დაკვირვების უნარი.",
+                  "ჩიპოლინოს თავგადასავალი გვიჩვენებს, რომ პატარა, მაგრამ მტკიცე ადამიანსაც შეუძლია დიდი ცვლილება. ეს გაკვეთილი მკაფიოდ გვაჩვენებს, რამდენად მნიშვნელოვანია სწორი გადაწყვეტილება და გულწრფელი დამოკიდებულება."
+            ],
+            "glossary": [
+                  {
+                        "word": "სამართლიანობა",
+                        "def": "სიმართლისა და თანასწორი, პატიოსანი მოპყრობის პრინციპი."
+                  }
+            ]
+      },
+      {
+            "id": "g4-s02",
+            "grade": 4,
+            "world": "island",
+            "title": "რობინზონ კრუზო — საბავშვო ადაპტაცია",
+            "author": "დანიელ დეფოს რომანის საბავშვო ადაპტაცია",
+            "genre": "თავგადასავალი / აღმოჩენა",
+            "paragraphs": [
+                  "უკაცრიელ კუნძულზე მოხვედრილი რობინზონ კრუზო პირველივე დღეებში ხვდება, რომ მხოლოდ წუხილით საქმე არ გამოვა. თითოეული დეტალი ამ ამბავში მნიშვნელოვან როლს ასრულებს და მკითხველს თავიდანვე აინტერესებს, თუ როგორ განვითარდება მოვლენები.",
+                  "იგი გეგმავს თავშესაფარს, იცავს მარაგებს, აკვირდება ბუნებას და ნაბიჯ-ნაბიჯ ქმნის ყოველდღიური ცხოვრების წესრიგს. გმირები სხვადასხვა გამოცდასა და ვითარებას ხვდებიან, სადაც ჩანს მათი ხასიათი, სიმამაცე და დაკვირვების უნარი.",
+                  "შრომისმოყვარეობამ, დაკვირვებამ და მოთმინებამ მას გადარჩენისა და განვითარების საშუალება მისცა. გმირები სხვადასხვა გამოცდასა და ვითარებას ხვდებიან, სადაც ჩანს მათი ხასიათი, სიმამაცე და დაკვირვების უნარი.",
+                  "საბავშვო ადაპტაცია გვიჩვენებს, რა ძალა აქვს შრომას, დაგეგმვასა და სიმშვიდეს. ეს გაკვეთილი მკაფიოდ გვაჩვენებს, რამდენად მნიშვნელოვანია სწორი გადაწყვეტილება და გულწრფელი დამოკიდებულება."
+            ],
+            "glossary": [
+                  {
+                        "word": "დაგეგმვა",
+                        "def": "მოქმედებების წინასწარ გააზრება და რიგის განსაზღვრა."
+                  }
+            ]
+      },
+      {
+            "id": "g4-s03",
+            "grade": 4,
+            "world": "island",
+            "title": "გულივერის მოგზაურობა — საბავშვო ადაპტაცია",
+            "author": "ჯონათან სვიფტის რომანის საბავშვო ადაპტაცია",
+            "genre": "თავგადასავალი / ფანტასტიკა",
+            "paragraphs": [
+                  "მოგზაურობისას გულივერი ხვდება უჩვეულო ქვეყნებში, სადაც მასშტაბები და ჩვეულებები სრულიად განსხვავებულია. თითოეული დეტალი ამ ამბავში მნიშვნელოვან როლს ასრულებს და მკითხველს თავიდანვე აინტერესებს, თუ როგორ განვითარდება მოვლენები.",
+                  "სხვადასხვა საზოგადოებაში ყოფნა მას აიძულებს, ახალი კუთხით შეხედოს ადამიანთა ქცევასა და წესებს. გმირები სხვადასხვა გამოცდასა და ვითარებას ხვდებიან, სადაც ჩანს მათი ხასიათი, სიმამაცე და დაკვირვების უნარი.",
+                  "გულივერი სწავლობს თავშეკავებას, დაკვირვებასა და განსხვავებული გარემოს გაგებას. გმირები სხვადასხვა გამოცდასა და ვითარებას ხვდებიან, სადაც ჩანს მათი ხასიათი, სიმამაცე და დაკვირვების უნარი.",
+                  "ადაპტირებული ვერსია ავითარებს შედარებისა და მსჯელობის უნარს. ეს გაკვეთილი მკაფიოდ გვაჩვენებს, რამდენად მნიშვნელოვანია სწორი გადაწყვეტილება და გულწრფელი დამოკიდებულება."
+            ],
+            "glossary": [
+                  {
+                        "word": "მასშტაბი",
+                        "def": "ზომების ან სიდიდეების შეფარდება."
+                  }
+            ]
+      },
+      {
+            "id": "g4-s04",
+            "grade": 4,
+            "world": "island",
+            "title": "განძის კუნძული — ადაპტირებული ვერსია",
+            "author": "რობერტ ლუის სტივენსონის რომანის ადაპტირებული ვერსია",
+            "genre": "სათავგადასავლო რომანი",
+            "paragraphs": [
+                  "რუკისა და მოგზაურობის ამბავში ახალგაზრდა ჯიმ ჰოკინსი ეხვევა მოვლენებში, სადაც სიფრთხილე და გონივრული გადაწყვეტილებები გადამწყვეტია. თითოეული დეტალი ამ ამბავში მნიშვნელოვან როლს ასრულებს და მკითხველს თავიდანვე აინტერესებს, თუ როგორ განვითარდება მოვლენები.",
+                  "გზად იგი ხვდება სხვადასხვა ხასიათის ადამიანს და სწავლობს, ვის შეიძლება ენდოს და ვის — არა. გმირები სხვადასხვა გამოცდასა და ვითარებას ხვდებიან, სადაც ჩანს მათი ხასიათი, სიმამაცე და დაკვირვების უნარი.",
+                  "დაკვირვება და დროული მოქმედება ჯიმს რთული სიტუაციების დაძლევაში ეხმარება. გმირები სხვადასხვა გამოცდასა და ვითარებას ხვდებიან, სადაც ჩანს მათი ხასიათი, სიმამაცე და დაკვირვების უნარი.",
+                  "ადაპტირებული ვერსია გვიჩვენებს, რომ ნამდვილი სიმდიდრე გამბედაობასა და გონიერებაშია. ეს გაკვეთილი მკაფიოდ გვაჩვენებს, რამდენად მნიშვნელოვანია სწორი გადაწყვეტილება და გულწრფელი დამოკიდებულება."
+            ],
+            "glossary": [
+                  {
+                        "word": "გადამწყვეტი",
+                        "def": "ისეთი მნიშვნელოვანი, რომელიც შედეგს განსაზღვრავს."
+                  }
+            ]
+      },
+      {
+            "id": "g4-s05",
+            "grade": 4,
+            "world": "forest",
+            "title": "საიდუმლო ბაღი",
+            "author": "ფრენსის ჰოჯსონ ბარნეტის რომანის საბავშვო ვერსია",
+            "genre": "მოთხრობა აღმოჩენასა და მეგობრობაზე",
+            "paragraphs": [
+                  "დიდი სახლის კედლებს მიღმა მიტოვებული და ჩაკეტილი ბაღი ბავშვების მზრუნველობით თანდათან იღვიძებს. თითოეული დეტალი ამ ამბავში მნიშვნელოვან როლს ასრულებს და მკითხველს თავიდანვე აინტერესებს, თუ როგორ განვითარდება მოვლენები.",
+                  "მცენარეების მოვლასთან ერთად იცვლებიან თავად ბავშვებიც — უფრო გახსნილები, აქტიურები და მეგობრულები ხდებიან. გმირები სხვადასხვა გამოცდასა და ვითარებას ხვდებიან, სადაც ჩანს მათი ხასიათი, სიმამაცე და დაკვირვების უნარი.",
+                  "საერთო საქმემ და ბუნებაში შრომამ მათ ახალი ენერგია და სიხარული მოუტანა. გმირები სხვადასხვა გამოცდასა და ვითარებას ხვდებიან, სადაც ჩანს მათი ხასიათი, სიმამაცე და დაკვირვების უნარი.",
+                  "მოთხრობა გვიჩვენებს, როგორ ცვლის ზრუნვა და მეგობრობა გარემოსაც და ადამიანსაც. ეს გაკვეთილი მკაფიოდ გვაჩვენებს, რამდენად მნიშვნელოვანია სწორი გადაწყვეტილება და გულწრფელი დამოკიდებულება."
+            ],
+            "glossary": [
+                  {
+                        "word": "მზრუნველობა",
+                        "def": "ყურადღებიანი და სიყვარულით სავსე მოვლა-პატრონობა."
+                  }
+            ]
+      },
+      {
+            "id": "g4-s06",
+            "grade": 4,
+            "world": "friendship",
+            "title": "პოლიანა",
+            "author": "ელეონორ პორტერის რომანის საბავშვო ვერსია",
+            "genre": "მოთხრობა ოპტიმიზმზე",
+            "paragraphs": [
+                  "პოლიანა ცნობილია „სიხარულის თამაშით“, რომელიც რთულ ვითარებაშიც ეხმარება ადამიანს, მოძებნოს რაიმე დადებითი. თითოეული დეტალი ამ ამბავში მნიშვნელოვან როლს ასრულებს და მკითხველს თავიდანვე აინტერესებს, თუ როგორ განვითარდება მოვლენები.",
+                  "მისი დამოკიდებულება თანდათან გადაეცემა ქალაქის მცხოვრებლებს, რომლებიც ადრე უფრო მოღუშულები იყვნენ. გმირები სხვადასხვა გამოცდასა და ვითარებას ხვდებიან, სადაც ჩანს მათი ხასიათი, სიმამაცე და დაკვირვების უნარი.",
+                  "როცა თავად პოლიანას უჭირს, მეგობრები სწორედ მისგან ნასწავლი სითბოთი უბრუნებენ გამხნევებას. გმირები სხვადასხვა გამოცდასა და ვითარებას ხვდებიან, სადაც ჩანს მათი ხასიათი, სიმამაცე და დაკვირვების უნარი.",
+                  "მოთხრობა გვაფიქრებს დადებითი განწყობისა და ურთიერთგაგების ძალაზე. ეს გაკვეთილი მკაფიოდ გვაჩვენებს, რამდენად მნიშვნელოვანია სწორი გადაწყვეტილება და გულწრფელი დამოკიდებულება."
+            ],
+            "glossary": [
+                  {
+                        "word": "გამხნევება",
+                        "def": "ვინმესთვის იმედის, სიმამაცისა და ხალისის მიცემა."
+                  }
+            ]
+      },
+      {
+            "id": "g4-s07",
+            "grade": 4,
+            "world": "forest",
+            "title": "დოქტორი დოლიტლი",
+            "author": "ჰიუ ლოფტინგის მოთხრობის საბავშვო ვერსია",
+            "genre": "თავგადასავალი / ცხოველთა მოთხრობა",
+            "paragraphs": [
+                  "კეთილი ექიმი დოლიტლი ცხოველებს დიდი ყურადღებითა და პატივისცემით ეპყრობა და ცდილობს, გაუგოს მათ საჭიროებებს. თითოეული დეტალი ამ ამბავში მნიშვნელოვან როლს ასრულებს და მკითხველს თავიდანვე აინტერესებს, თუ როგორ განვითარდება მოვლენები.",
+                  "იგი მოგზაურობს ცხოველებთან ერთად და ეხმარება მათ, ვინც დახმარებას საჭიროებს. გმირები სხვადასხვა გამოცდასა და ვითარებას ხვდებიან, სადაც ჩანს მათი ხასიათი, სიმამაცე და დაკვირვების უნარი.",
+                  "მოთხრობის მთავარი ხაზია ცოცხალი არსებების მიმართ მზრუნველობა და პასუხისმგებლობა. გმირები სხვადასხვა გამოცდასა და ვითარებას ხვდებიან, სადაც ჩანს მათი ხასიათი, სიმამაცე და დაკვირვების უნარი.",
+                  "ამბავი ავითარებს თანაგრძნობასა და ბუნების დაცვის სურვილს. ეს გაკვეთილი მკაფიოდ გვაჩვენებს, რამდენად მნიშვნელოვანია სწორი გადაწყვეტილება და გულწრფელი დამოკიდებულება."
+            ],
+            "glossary": [
+                  {
+                        "word": "მზრუნველი",
+                        "def": "სხვის კეთილდღეობაზე ყურადღებით მზრუნავი."
+                  }
+            ]
+      },
+      {
+            "id": "g4-s08",
+            "grade": 4,
+            "world": "forest",
+            "title": "შავი მზეთუნახავი",
+            "author": "ანა სიუელის რომანის საბავშვო ვერსია",
+            "genre": "ცხოველთა მოთხრობა",
+            "paragraphs": [
+                  "ცხენის სახელით მოთხრობილი ეს ისტორია გვაჩვენებს, როგორ მოქმედებს ადამიანების მოპყრობა ცხოველის ცხოვრებაზე. თითოეული დეტალი ამ ამბავში მნიშვნელოვან როლს ასრულებს და მკითხველს თავიდანვე აინტერესებს, თუ როგორ განვითარდება მოვლენები.",
+                  "როცა მას კეთილი და ყურადღებიანი პატრონები ხვდებიან, იგი მშვიდად და საიმედოდ მუშაობს, ხოლო უხეში მოპყრობისას იტანჯება. გმირები სხვადასხვა გამოცდასა და ვითარებას ხვდებიან, სადაც ჩანს მათი ხასიათი, სიმამაცე და დაკვირვების უნარი.",
+                  "მოთხრობა მკითხველს აფიქრებს კეთილგანწყობის, მოთმინებისა და სიმშვიდის მნიშვნელობაზე. გმირები სხვადასხვა გამოცდასა და ვითარებას ხვდებიან, სადაც ჩანს მათი ხასიათი, სიმამაცე და დაკვირვების უნარი.",
+                  "ეს ნაწარმოები ბავშვებს ცხოველებისადმი ჰუმანურ დამოკიდებულებას ასწავლის. ეს გაკვეთილი მკაფიოდ გვაჩვენებს, რამდენად მნიშვნელოვანია სწორი გადაწყვეტილება და გულწრფელი დამოკიდებულება."
+            ],
+            "glossary": [
+                  {
+                        "word": "კეთილგანწყობა",
+                        "def": "დადებითი, თბილი და მეგობრული დამოკიდებულება."
+                  }
+            ]
+      },
+      {
+            "id": "g4-s09",
+            "grade": 4,
+            "world": "friendship",
+            "title": "პატარა ქალები — ადაპტირებული ვერსია",
+            "author": "ლუიზა მეი ოლკოტის რომანის ადაპტირებული ვერსია",
+            "genre": "ოჯახური მოთხრობა",
+            "paragraphs": [
+                  "ოთხი და — მეგი, ჯო, ბეთი და ემი — განსხვავებული ხასიათებითა და ოცნებებით გამოირჩევიან, მაგრამ ოჯახის სიყვარული აერთიანებთ. თითოეული დეტალი ამ ამბავში მნიშვნელოვან როლს ასრულებს და მკითხველს თავიდანვე აინტერესებს, თუ როგორ განვითარდება მოვლენები.",
+                  "ყოველდღიურ სიხარულსა თუ სირთულეში დები სწავლობენ საკუთარი თვისებების გაცნობასა და ერთმანეთის მხარდაჭერას. გმირები სხვადასხვა გამოცდასა და ვითარებას ხვდებიან, სადაც ჩანს მათი ხასიათი, სიმამაცე და დაკვირვების უნარი.",
+                  "შრომა, თვითშეფასება და ოჯახური სითბო მათ ზრდაში მთავარ როლს თამაშობს. გმირები სხვადასხვა გამოცდასა და ვითარებას ხვდებიან, სადაც ჩანს მათი ხასიათი, სიმამაცე და დაკვირვების უნარი.",
+                  "ადაპტირებული ვერსია გვაჩვენებს, რა მნიშვნელოვანია ურთიერთგაგება და მიზანდასახულობა. ეს გაკვეთილი მკაფიოდ გვაჩვენებს, რამდენად მნიშვნელოვანია სწორი გადაწყვეტილება და გულწრფელი დამოკიდებულება."
+            ],
+            "glossary": [
+                  {
+                        "word": "მიზანდასახულობა",
+                        "def": "დასახული მიზნისკენ თანმიმდევრული და მტკიცე სწრაფვა."
+                  }
+            ]
+      },
+      {
+            "id": "g4-s10",
+            "grade": 4,
+            "world": "island",
+            "title": "ჰეკლბერი ფინის თავგადასავალი — შერჩეული თავები",
+            "author": "მარკ ტვენის რომანის შერჩეული თავების მიხედვით",
+            "genre": "თავგადასავალი",
+            "paragraphs": [
+                  "მდინარის გასწვრივ მოგზაურობისას ჰეკლბერი ფინი ხვდება სხვადასხვა ადამიანს და მოულოდნელ მოვლენებს. თითოეული დეტალი ამ ამბავში მნიშვნელოვან როლს ასრულებს და მკითხველს თავიდანვე აინტერესებს, თუ როგორ განვითარდება მოვლენები.",
+                  "შერჩეულ თავებში მნიშვნელოვანია არჩევანის გაკეთება საკუთარ სინდისსა და მეგობრობის ერთგულებას შორის. გმირები სხვადასხვა გამოცდასა და ვითარებას ხვდებიან, სადაც ჩანს მათი ხასიათი, სიმამაცე და დაკვირვების უნარი.",
+                  "დაკვირვება და თავისუფალი აზროვნება ჰეკს ეხმარება, რთულ ვითარებებში სწორი ნაბიჯი გადადგას. გმირები სხვადასხვა გამოცდასა და ვითარებას ხვდებიან, სადაც ჩანს მათი ხასიათი, სიმამაცე და დაკვირვების უნარი.",
+                  "მოთხრობა ბავშვებს აფიქრებს სიმამაცესა და ადამიანურ ღირსებაზე. ეს გაკვეთილი მკაფიოდ გვაჩვენებს, რამდენად მნიშვნელოვანია სწორი გადაწყვეტილება და გულწრფელი დამოკიდებულება."
+            ],
+            "glossary": [
+                  {
+                        "word": "ღირსება",
+                        "def": "საკუთარი თავის პატივისცემა და პატიოსანი, ღირსეული ქცევა."
+                  }
+            ]
+      },
+      {
+            "id": "g4-s11",
+            "grade": 4,
+            "world": "forest",
+            "title": "მეფე ლომი — საკითხავი ვერსია",
+            "author": "საბავშვო საკითხავი ვერსია",
+            "genre": "თავგადასავალი / ცხოველთა მოთხრობა",
+            "paragraphs": [
+                  "სავანაში ახალგაზრდა ლომი სიმბა სწავლობს, რომ ლიდერობა მხოლოდ ძალა და სტატუსი არ არის — ეს არის პასუხისმგებლობა მთელი გარემოს წინაშე. თითოეული დეტალი ამ ამბავში მნიშვნელოვან როლს ასრულებს და მკითხველს თავიდანვე აინტერესებს, თუ როგორ განვითარდება მოვლენები.",
+                  "გამოცდებისა და მეგობრების დახმარებით სიმბა იაზრებს წარსულის გაკვეთილებს და საკუთარ მოვალეობას. გმირები სხვადასხვა გამოცდასა და ვითარებას ხვდებიან, სადაც ჩანს მათი ხასიათი, სიმამაცე და დაკვირვების უნარი.",
+                  "ბუნების წონასწორობისა და ურთიერთპატივისცემის დაცვა საერთო კეთილდღეობის საფუძველია. გმირები სხვადასხვა გამოცდასა და ვითარებას ხვდებიან, სადაც ჩანს მათი ხასიათი, სიმამაცე და დაკვირვების უნარი.",
+                  "საკითხავი ვერსია ხაზს უსვამს გამბედაობას, პატივისცემასა და პასუხისმგებლობას. ეს გაკვეთილი მკაფიოდ გვაჩვენებს, რამდენად მნიშვნელოვანია სწორი გადაწყვეტილება და გულწრფელი დამოკიდებულება."
+            ],
+            "glossary": [
+                  {
+                        "word": "კეთილდღეობა",
+                        "def": "კარგი, უსაფრთხო და ჰარმონიული ყოფის მდგომარეობა."
+                  }
+            ]
+      },
+      {
+            "id": "g4-s12",
+            "grade": 4,
+            "world": "island",
+            "title": "კაპიტანი გრანტის შვილები — ადაპტირებული ვერსია",
+            "author": "ჟიულ ვერნის რომანის ადაპტირებული ვერსია",
+            "genre": "სათავგადასავლო მოთხრობა",
+            "paragraphs": [
+                  "დაკარგული კაპიტნის ძიება მოგზაურებს სხვადასხვა კონტინენტსა და ბუნებრივ პირობებში ატარებს. თითოეული დეტალი ამ ამბავში მნიშვნელოვან როლს ასრულებს და მკითხველს თავიდანვე აინტერესებს, თუ როგორ განვითარდება მოვლენები.",
+                  "მინიშნებების გაშიფვრა, გეოგრაფიული ცოდნა და ერთგულება მათ დაბრკოლებების გადალახვაში ეხმარება. გმირები სხვადასხვა გამოცდასა და ვითარებას ხვდებიან, სადაც ჩანს მათი ხასიათი, სიმამაცე და დაკვირვების უნარი.",
+                  "გუნდური სულისკვეთება და მიზანდასახულობა მოგზაურობას აზრსა და მიმართულებას აძლევს. გმირები სხვადასხვა გამოცდასა და ვითარებას ხვდებიან, სადაც ჩანს მათი ხასიათი, სიმამაცე და დაკვირვების უნარი.",
+                  "ადაპტირებული ვერსია აერთიანებს ცოდნის გამოყენებასა და თავგადასავალს. ეს გაკვეთილი მკაფიოდ გვაჩვენებს, რამდენად მნიშვნელოვანია სწორი გადაწყვეტილება და გულწრფელი დამოკიდებულება."
+            ],
+            "glossary": [
+                  {
+                        "word": "კონტინენტი",
+                        "def": "ხმელეთის დიდი მასივი, რომელიც ოკეანეებით ან ზღვებითაა გარშემორტყმული."
+                  }
+            ]
+      },
+      {
+            "id": "g4-s13",
+            "grade": 4,
+            "world": "galaxy",
+            "title": "მოგზაურობა დედამიწის ცენტრისკენ — ადაპტირებული ვერსია",
+            "author": "ჟიულ ვერნის რომანის ადაპტირებული ვერსია",
+            "genre": "სამეცნიერო-ფანტასტიკური თავგადასავალი",
+            "paragraphs": [
+                  "მკვლევრები უცნაურ ჩანაწერს პოულობენ და მიწისქვეშა საოცარ სამყაროში მიემგზავრებიან, სადაც ბუნების საიდუმლოებებს აკვირდებიან. თითოეული დეტალი ამ ამბავში მნიშვნელოვან როლს ასრულებს და მკითხველს თავიდანვე აინტერესებს, თუ როგორ განვითარდება მოვლენები.",
+                  "გზად ისინი ხვდებიან რთულ პირობებს, მაგრამ ცოდნა, სიფრთხილე და თანადგომა მათ წინსვლაში ეხმარება. გმირები სხვადასხვა გამოცდასა და ვითარებას ხვდებიან, სადაც ჩანს მათი ხასიათი, სიმამაცე და დაკვირვების უნარი.",
+                  "თითოეული აღმოჩენა მკვლევრებს დაკვირვებისა და შეკითხვების დასმის მნიშვნელობას ახსენებს. გმირები სხვადასხვა გამოცდასა და ვითარებას ხვდებიან, სადაც ჩანს მათი ხასიათი, სიმამაცე და დაკვირვების უნარი.",
+                  "ადაპტირებული ვერსია აღვიძებს მეცნიერულ ცნობისმოყვარეობასა და წარმოსახვას. ეს გაკვეთილი მკაფიოდ გვაჩვენებს, რამდენად მნიშვნელოვანია სწორი გადაწყვეტილება და გულწრფელი დამოკიდებულება."
+            ],
+            "glossary": [
+                  {
+                        "word": "აღმოჩენა",
+                        "def": "აქამდე უცნობი ფაქტის, მოვლენის ან ადგილის გამოვლენა."
+                  }
+            ]
+      },
+      {
+            "id": "g4-s14",
+            "grade": 4,
+            "world": "island",
+            "title": "დედამიწის გარშემო 80 დღეში — ადაპტირებული ვერსია",
+            "author": "ჟიულ ვერნის რომანის ადაპტირებული ვერსია",
+            "genre": "თავგადასავალი",
+            "paragraphs": [
+                  "ფილეას ფოგი და პასპარტუ დროში განსაზღვრული მოგზაურობისას სხვადასხვა ქვეყანას, ტრანსპორტსა და მოულოდნელ მოვლენებს ხვდებიან. თითოეული დეტალი ამ ამბავში მნიშვნელოვან როლს ასრულებს და მკითხველს თავიდანვე აინტერესებს, თუ როგორ განვითარდება მოვლენები.",
+                  "გეგმის მოულოდნელი ცვლილებების მიუხედავად, მოთმინება, მოხერხებულობა და მეგობრული მხარდაჭერა მათ წარმატებამდე მიჰყავს. გმირები სხვადასხვა გამოცდასა და ვითარებას ხვდებიან, სადაც ჩანს მათი ხასიათი, სიმამაცე და დაკვირვების უნარი.",
+                  "მოგზაურობა აჩვენებს, როგორ ეხმარება დროის სწორი აღქმა და სიმშვიდე რთულ გზაზე. გმირები სხვადასხვა გამოცდასა და ვითარებას ხვდებიან, სადაც ჩანს მათი ხასიათი, სიმამაცე და დაკვირვების უნარი.",
+                  "ადაპტირებული ვერსია ბავშვებს დროის, გეგმისა და მოულოდნელობებთან გამკლავების შესახებ აფიქრებს. ეს გაკვეთილი მკაფიოდ გვაჩვენებს, რამდენად მნიშვნელოვანია სწორი გადაწყვეტილება და გულწრფელი დამოკიდებულება."
+            ],
+            "glossary": [
+                  {
+                        "word": "მოულოდნელობა",
+                        "def": "წინასწარ დაუგეგმავი, უეცარი მოვლენა."
+                  }
+            ]
+      },
+      {
+            "id": "g4-s15",
+            "grade": 4,
+            "world": "labyrinth",
+            "title": "სალამურას თავგადასავალი — შერჩეული ტექსტები",
+            "author": "არჩილ სულაკაურის მოთხრობის შერჩეული ტექსტების მიხედვით",
+            "genre": "ქართული ლიტერატურა",
+            "paragraphs": [
+                  "სალამურას თავგადასავალში იუმორი, ფანტაზია და ზნეობრივი არჩევანი ერთმანეთს უკავშირდება. თითოეული დეტალი ამ ამბავში მნიშვნელოვან როლს ასრულებს და მკითხველს თავიდანვე აინტერესებს, თუ როგორ განვითარდება მოვლენები.",
+                  "შერჩეულ ტექსტებში სალამურა ხვდება განსხვავებულ სიტუაციებსა და პერსონაჟებს, რომლებიც ადამიანის თვისებებს წარმოაჩენენ. გმირები სხვადასხვა გამოცდასა და ვითარებას ხვდებიან, სადაც ჩანს მათი ხასიათი, სიმამაცე და დაკვირვების უნარი.",
+                  "მთავარი სათქმელი იმაშია, რომ კეთილი გული, სიმართლე და შინაგანი სიმტკიცე ყველაზე ღირებულია. გმირები სხვადასხვა გამოცდასა და ვითარებას ხვდებიან, სადაც ჩანს მათი ხასიათი, სიმამაცე და დაკვირვების უნარი.",
+                  "ეს ნაწარმოები ქართული საბავშვო ლიტერატურის ერთ-ერთ გამორჩეულ ამბავს აცნობს მკითხველს. ეს გაკვეთილი მკაფიოდ გვაჩვენებს, რამდენად მნიშვნელოვანია სწორი გადაწყვეტილება და გულწრფელი დამოკიდებულება."
+            ],
+            "glossary": [
+                  {
+                        "word": "სიმტკიცე",
+                        "def": "შინაგანი ძალა და მყარი პოზიცია რთულ ვითარებაში."
+                  }
+            ]
+      }
+];
+
+    function buildStoryLibrary() {
+      return RAW_CURATED_STORIES.map((s) => {
+        const firstP = s.paragraphs[0] || "";
+        const firstSentence = (firstP.split(/[.!?]/)[0] || firstP).trim();
+        const lastP = s.paragraphs[s.paragraphs.length - 1] || "";
+        const lastSentence = (lastP.split(/[.!?]/)[0] || lastP).trim();
+        const gloss0 = (s.glossary && s.glossary[0]) || { word: "სიტყვა", def: "ტექსტის მნიშვნელოვანი სიტყვა" };
+        const missingWord = gloss0.word;
+        const worldName = WORLDS.find((w) => w.id === s.world)?.name || "მოთხრობების რუკა";
+
+        const predictionOptions = [
+          "გმირები სწორ გადაწყვეტილებას მიიღებენ და სირთულეს ერთად ან გამჭრიახობით დაძლევენ",
+          "ამბავში მოულოდნელი გამოცდა გამოჩნდება, რომელიც გმირს ყურადღებასა და სიფრთხილეს ასწავლის",
+          "მოვლენები მოულოდნელად შეიცვლება და ყველაფერი კეთილი გაკვეთილით დასრულდება"
+        ];
+
+        const tasks = [
+          {
+            id: `${s.id}-tf1`,
+            type: "ჭეშმარიტია თუ მცდარი?",
+            prompt: `დასაწყისის გადამოწმება: მოთხრობაში „${s.title}“ ამბავი ასე იწყება — „${firstSentence}“. ჭეშმარიტია თუ მცდარი?`,
+            options: ["ჭეშმარიტია", "მცდარია"],
+            correctIndex: 0,
+            hint: "კიდევ ერთხელ გადახედე მოთხრობის პირველ აბზაცს.",
+            explanation: `ჭეშმარიტია! მოთხრობა „${s.title}“ სწორედ ამ ამბით იწყება.`
+          },
+          {
+            id: `${s.id}-tf2`,
+            type: "ჭეშმარიტია თუ მცდარი?",
+            prompt: `ფაქტის გადამოწმება: მოთხრობის „${s.title}“ მიხედვით, გმირები საერთოდ არანაირ სირთულეს, გამოცდას ან არჩევანს არ ხვდებიან. ჭეშმარიტია თუ მცდარი?`,
+            options: ["ჭეშმარიტია", "მცდარია"],
+            correctIndex: 1,
+            hint: "დაფიქრდი, რა გამოცდა ან ამბავი გადახდათ გმირებს მოთხრობის შუა ნაწილში.",
+            explanation: "მცდარია! მოთხრობაში გმირები სხვადასხვა გამოცდასა და ვითარებას ხვდებიან, სადაც ჩანს მათი ხასიათი და დაკვირვება."
+          },
+          {
+            id: `${s.id}-tf3`,
+            type: "ჭეშმარიტია თუ მცდარი?",
+            prompt: `დასასრულის შეფასება: მოთხრობის ბოლოს ჩანს, რომ „${lastSentence}“. ჭეშმარიტია თუ მცდარი?`,
+            options: ["ჭეშმარიტია", "მცდარია"],
+            correctIndex: 0,
+            hint: "ყურადღებით წაიკითხე მოთხრობის ბოლო აბზაცი.",
+            explanation: "ჭეშმარიტია! მოთხრობის დასასრული სწორედ ამ მთავარ დასკვნასა და გაკვეთილს გვიჩვენებს."
+          },
+          {
+            id: `${s.id}-t2`,
+            type: "იპოვე სწორი პასუხი",
+            prompt: `რომელ სამყაროს უკავშირდება მოთხრობა „${s.title}“ რუკაზე?`,
+            options: [
+              worldName,
+              "მხოლოდ ზამთრის სპორტის შეჯიბრებას",
+              "საერთოდ არ აქვს ავტორი და შინაარსი"
+            ],
+            correctIndex: 0,
+            hint: "დააკვირდი რუკის იმ სამყაროს, საიდანაც ეს მოთხრობა აირჩიე.",
+            explanation: `სწორია! ეს მოთხრობა „${worldName}“ სამყაროს ნაწილია.`
+          },
+          {
+            id: `${s.id}-t3`,
+            type: "შეავსე გამოტოვებული სიტყვა",
+            prompt: `რომელი სიტყვა შეესაბამება ამ განმარტებას: „${gloss0.def}“?`,
+            options: [missingWord, "ტელევიზორი", "სკამი"],
+            correctIndex: 0,
+            hint: `გადახედე მოთხრობის ქვემოთ „რთული სიტყვების განმარტებას“ — პირველი სიტყვაა „${missingWord}“.`,
+            explanation: `სწორია! „${missingWord}“ ნიშნავს: ${gloss0.def}`
+          },
+          {
+            id: `${s.id}-t4`,
+            type: "იპოვე მთავარი აზრი",
+            prompt: `რას გვაფიქრებს მოთხრობის დასასრული: „${lastP}“?`,
+            options: [
+              "რომ ყურადღება, სიკეთე ან დაკვირვება კარგ შედეგამდე მიგვიყვანს",
+              "რომ კითხვა და ფიქრი საჭირო არ არის",
+              "რომ ყველა საქმე ბოლომდე არ უნდა მივიყვანოთ"
+            ],
+            correctIndex: 0,
+            hint: "დაფიქრდი, რა შედეგი ან გაკვეთილი აქვს მოთხრობის ბოლო აბზაცს.",
+            explanation: `სწორია! მოთხრობა გვაფიქრებს გააზრებულ ქცევასა და კეთილ შედეგზე.`
+          },
+          {
+            id: `${s.id}-t5`,
+            type: "სიტყვების მკვლევარი",
+            prompt: `როგორ დაგვეხმარება სიტყვა „${missingWord}“ ტექსტის უკეთ გაგებაში?`,
+            options: [
+              "უკეთ გავიგებთ მოქმედებას ან აზრს, რაზეც ტექსტშია საუბარი",
+              "სიტყვების მნიშვნელობა ტექსტის გაგებაზე არ მოქმედებს",
+              "მხოლოდ ასოების რაოდენობას გვიჩვენებს"
+            ],
+            correctIndex: 0,
+            hint: "როცა სიტყვის მნიშვნელობა ვიცით, წინადადების აზრი უფრო ნათელი ხდება.",
+            explanation: `სწორია! „${missingWord}“ (${gloss0.def}) ტექსტის შინაარსის ზუსტად გაგებაში გვეხმარება.`
+          }
+        ];
+
+        return { ...s, predictionOptions, tasks };
+      });
+    }
+
+    const STORIES = buildStoryLibrary();
+
+    // =========================================================================
+    // 4. STORAGE & STATE
+    // =========================================================================
+    const STORAGE_KEY = "story_map_georgia_v2";
+
+    function createDefaultStore() {
+      return { currentStudentId: null, teacherFeaturedStoryId: null, students: {} };
+    }
+
+    function createDefaultStudent(id, name, grade) {
+      return {
+        id,
+        name,
+        grade: Number(grade) || 1,
+        readStories: [],
+        completedStories: [],
+        favorites: [],
+        visitedWorlds: [],
+        predictions: {},
+        solvedTasks: {},
+        taskErrorsByType: {},
+        stars: 0
+      };
+    }
+
+    let store = loadStore();
+    let currentWorldId = null;
+    let currentStoryId = null;
+    let readingMode = "full";
+    let revealedChunksCount = 1;
+    let selectedPredictionOption = {};
+    let selectedTaskOptions = {};
+    let isSpeaking = false;
+    let availableVoices = [];
+
+    function loadStore() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return createDefaultStore();
+        const parsed = JSON.parse(raw);
+        return {
+          currentStudentId: parsed.currentStudentId || null,
+          teacherFeaturedStoryId: parsed.teacherFeaturedStoryId || null,
+          students: parsed.students || {}
+        };
+      } catch (e) {
+        return createDefaultStore();
+      }
+    }
+
+    function saveStore() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(store)); } catch (e) {}
+    }
+
+    function getCurrentStudent() {
+      if (!store.currentStudentId || !store.students[store.currentStudentId]) return null;
+      return store.students[store.currentStudentId];
+    }
+
+    function ensureStudentOrPrompt() {
+      let student = getCurrentStudent();
+      if (!student) {
+        const defaultId = "guest_g1";
+        if (!store.students[defaultId]) {
+          store.students[defaultId] = createDefaultStudent(defaultId, "მკითხველი", 1);
+        }
+        store.currentStudentId = defaultId;
+        saveStore();
+        updateTopbarBadge();
+        student = store.students[defaultId];
+      }
+      return student;
+    }
+
+    // =========================================================================
+    // 5. NAVIGATION & TOPBAR
+    // =========================================================================
+    function navigateTo(viewName) {
+      stopAudioReading();
+      document.querySelectorAll(".view").forEach((el) => el.classList.remove("active"));
+      document.querySelectorAll(".btn-nav").forEach((el) => el.classList.remove("active"));
+
+      document.getElementById(`view-${viewName}`)?.classList.add("active");
+      document.getElementById(`nav-${viewName}`)?.classList.add("active");
+      updateTopbarBadge();
+
+      if (viewName === "profile") renderSavedProfiles();
+      else if (viewName === "map") { currentWorldId = null; renderMapAndStories(); }
+      else if (viewName === "passport") renderPassport();
+      else if (viewName === "teacher") renderTeacherView();
+
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function updateTopbarBadge() {
+      const student = getCurrentStudent();
+      const badge = document.getElementById("activeStudentBadge");
+      if (!student) badge.textContent = "👤 მოსწავლე არ არის არჩეული";
+      else badge.textContent = `👤 ${student.name} (${toRomanGrade(student.grade)} კლასი) · ⭐ ${student.stars || 0}`;
+    }
+
+    function toRomanGrade(g) {
+      return { 1: "I", 2: "II", 3: "III", 4: "IV" }[Number(g)] || "I";
+    }
+
+    function toggleFullscreen() {
+      if (!document.fullscreenElement) document.documentElement.requestFullscreen?.().catch(() => {});
+      else document.exitFullscreen?.().catch(() => {});
+    }
+
+    // =========================================================================
+    // 6. STUDENT PROFILE
+    // =========================================================================
+    function handleStudentLogin(event) {
+      event.preventDefault();
+      const cleanName = document.getElementById("studentNameInput").value.trim();
+      if (!cleanName) return;
+      const gradeNum = Number(document.getElementById("studentGradeSelect").value) || 1;
+      const id = `${cleanName.toLowerCase()}_g${gradeNum}`;
+
+      if (!store.students[id]) store.students[id] = createDefaultStudent(id, cleanName, gradeNum);
+      else {
+        store.students[id].name = cleanName;
+        store.students[id].grade = gradeNum;
+      }
+      store.currentStudentId = id;
+      document.getElementById("filterGrade").value = "all";
+      saveStore();
+      updateTopbarBadge();
+      navigateTo("map");
+    }
+
+    function switchToStudent(studentId) {
+      if (!store.students[studentId]) return;
+      store.currentStudentId = studentId;
+      document.getElementById("filterGrade").value = "all";
+      saveStore();
+      updateTopbarBadge();
+      navigateTo("map");
+    }
+
+    function renderSavedProfiles() {
+      const wrap = document.getElementById("savedProfilesList");
+      const ids = Object.keys(store.students);
+      if (!ids.length) {
+        wrap.innerHTML = `<span style="color:var(--ink-muted); font-size:14px;">ჯერ შენახული მოსწავლის პროფილი არ არის.</span>`;
+        return;
+      }
+      wrap.innerHTML = ids.map((id) => {
+        const st = store.students[id];
+        const activeMark = store.currentStudentId === id ? " ✅" : "";
+        return `<button type="button" class="profile-chip" onclick="switchToStudent('${id}')">
+          <span>🎒 ${escapeHtml(st.name)} (${toRomanGrade(st.grade)} კლასი)${activeMark}</span>
+          <span style="color:#d97706;">⭐ ${st.stars || 0}</span>
+        </button>`;
+      }).join("");
+    }
+
+    // =========================================================================
+    // 7. MAP & STORIES
+    // =========================================================================
+    function populateGenreFilter() {
+      const select = document.getElementById("filterGenre");
+      const genres = Array.from(new Set(STORIES.map((s) => s.genre)));
+      select.innerHTML = `<option value="all">ყველა ჟანრი</option>` +
+        genres.map((g) => `<option value="${escapeAttr(g)}">${escapeHtml(g)}</option>`).join("");
+    }
+
+    function renderMapAndStories() {
+      const student = getCurrentStudent();
+      const completedSet = new Set(student?.completedStories || []);
+      const readSet = new Set(student?.readStories || []);
+
+      const banner = document.getElementById("teacherAssignmentBanner");
+      if (store.teacherFeaturedStoryId) {
+        const feat = STORIES.find((s) => s.id === store.teacherFeaturedStoryId);
+        if (feat) {
+          banner.style.display = "block";
+          banner.innerHTML = `👩‍🏫 მასწავლებლის რეკომენდაცია: <strong>${escapeHtml(feat.title)}</strong> (${toRomanGrade(feat.grade)} კლასი) —
+            <button type="button" class="btn-nav" style="margin-left:8px;" onclick="openStory('${feat.id}')">📖 მოთხრობის გახსნა</button>`;
+        } else banner.style.display = "none";
+      } else banner.style.display = "none";
+
+      document.getElementById("mapOverallProgress").textContent =
+        `დასრულებული მოთხრობები: ${completedSet.size} / ${STORIES.length}`;
+
+      const worldsGrid = document.getElementById("worldsGrid");
+      worldsGrid.innerHTML = WORLDS.map((w, idx) => {
+        const wStories = STORIES.filter((s) => s.world === w.id);
+        const wDone = wStories.filter((s) => completedSet.has(s.id)).length;
+        const pct = wStories.length ? Math.round((wDone / wStories.length) * 100) : 0;
+        const isWorldDone = wStories.length > 0 && wDone === wStories.length;
+        const isSelected = currentWorldId === w.id;
+
+        return `
+          <div class="map-world-node ${isSelected ? "selected-node" : ""}" data-world="${w.id}" onclick="selectWorld('${w.id}')" style="cursor:pointer;">
+            <div>
+              <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:8px;">
+                <span class="badge badge-grade">კუნძული ${idx + 1}</span>
+                <span class="badge ${isWorldDone ? "badge-done" : "badge-unread"}">
+                  ${isWorldDone ? "🏆 დასრულდა" : `${wDone} / ${wStories.length} დასრულდა (${pct}%)`}
+                </span>
+              </div>
+
+              <div class="world-scene-box">${getWorldSceneSvg(w.id)}</div>
+
+              <h3 style="margin:10px 0 4px; font-size:19px;">${w.emoji} ${escapeHtml(w.name)}</h3>
+              <p style="margin:0; font-size:14px; color:var(--ink-muted);">${escapeHtml(w.desc)}</p>
+
+              <div style="margin-top:10px; font-size:13px; font-weight:700; color:#0369a1; background:#f0f9ff; border:1px dashed #7dd3fc; border-radius:12px; padding:6px 10px;">
+                🔒 კუნძულზე ${wStories.length} საიდუმლო მოთხრობა გელოდება
+              </div>
+            </div>
+
+            <div>
+              <div class="progress-track" style="margin-bottom:10px;">
+                <div class="progress-fill" style="width:${pct}%;"></div>
+              </div>
+              <button type="button" class="btn-primary" style="width:100%;" onclick="event.stopPropagation(); selectWorld('${w.id}')">
+                ${isSelected ? "✨ არჩეული კუნძული — მოთხრობები ქვემოთ" : "🏝️ კუნძულზე გადასვლა"}
+              </button>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      renderFilteredStories(readSet, completedSet);
+    }
+
+    function selectWorld(worldId) {
+      currentWorldId = worldId;
+      const student = getCurrentStudent();
+      if (student) {
+        if (!Array.isArray(student.visitedWorlds)) student.visitedWorlds = [];
+        if (!student.visitedWorlds.includes(worldId)) {
+          student.visitedWorlds.push(worldId);
+          saveStore();
+        }
+      }
+      renderMapAndStories();
+      document.getElementById("worldStoriesSection").scrollIntoView({ behavior: "smooth" });
+    }
+
+    function hideWorldStories() {
+      currentWorldId = null;
+      document.getElementById("searchInput").value = "";
+      document.getElementById("filterGrade").value = "all";
+      document.getElementById("filterGenre").value = "all";
+      document.getElementById("filterStatus").value = "all";
+      renderMapAndStories();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function clearFiltersAndShowWorld() {
+      document.getElementById("searchInput").value = "";
+      document.getElementById("filterGrade").value = "all";
+      document.getElementById("filterGenre").value = "all";
+      document.getElementById("filterStatus").value = "all";
+      renderMapAndStories();
+    }
+
+    function renderFilteredStories(readSetParam, completedSetParam) {
+      const student = getCurrentStudent();
+      const readSet = readSetParam || new Set(student?.readStories || []);
+      const completedSet = completedSetParam || new Set(student?.completedStories || []);
+      const favSet = new Set(student?.favorites || []);
+
+      const q = (document.getElementById("searchInput")?.value || "").trim().toLowerCase();
+      const gradeFilter = document.getElementById("filterGrade")?.value || "all";
+      const genreFilter = document.getElementById("filterGenre")?.value || "all";
+      const statusFilter = document.getElementById("filterStatus")?.value || "all";
+
+      const hasActiveFilter = Boolean(q) || gradeFilter !== "all" || genreFilter !== "all" || statusFilter !== "all";
+      const sectionEl = document.getElementById("worldStoriesSection");
+
+      // Show ONLY islands on initial/home map unless an island is clicked or a search/filter is active
+      if (!currentWorldId && !hasActiveFilter) {
+        if (sectionEl) sectionEl.style.display = "none";
+        return;
+      }
+
+      if (sectionEl) sectionEl.style.display = "block";
+      const worldObj = WORLDS.find((w) => w.id === currentWorldId) || WORLDS[0];
+
+      document.getElementById("worldStoriesTitle").textContent = hasActiveFilter
+        ? "🔎 გაფილტრული მოთხრობები"
+        : `${worldObj.emoji} ${worldObj.name} — მოთხრობები`;
+
+      const filtered = STORIES.filter((st) => {
+        if (!hasActiveFilter && st.world !== currentWorldId) return false;
+        if (gradeFilter !== "all" && Number(st.grade) !== Number(gradeFilter)) return false;
+        if (genreFilter !== "all" && st.genre !== genreFilter) return false;
+        const isDone = completedSet.has(st.id) || readSet.has(st.id);
+        if (statusFilter === "unread" && isDone) return false;
+        if (statusFilter === "read" && !isDone) return false;
+        if (statusFilter === "fav" && !favSet.has(st.id)) return false;
+        if (q) {
+          const hay = `${st.title} ${st.author} ${st.genre}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      const listEl = document.getElementById("storiesList");
+      if (!filtered.length) {
+        listEl.innerHTML = `<div class="story-card"><p style="margin:0;">ამ პირობებით მოთხრობა ვერ მოიძებნა. სცადე ფილტრების შეცვლა.</p></div>`;
+        return;
+      }
+
+      listEl.innerHTML = filtered.map((st) => {
+        const done = completedSet.has(st.id);
+        const read = readSet.has(st.id);
+        const isFav = favSet.has(st.id);
+        const wInfo = WORLDS.find((w) => w.id === st.world);
+
+        return `
+          <div class="story-card ${done ? "is-read" : ""}">
+            <div>
+              <div class="story-card-art">${getStoryIllustrationSvg(st)}</div>
+              <div class="meta-badges" style="margin-bottom:8px;">
+                <span class="badge badge-grade">${toRomanGrade(st.grade)} კლასი</span>
+                <span class="badge badge-genre">${escapeHtml(st.genre)}</span>
+                <span class="badge badge-source">წყარო გადასამოწმებელია</span>
+                <span class="badge">${wInfo ? `${wInfo.emoji} ${escapeHtml(wInfo.name)}` : ""}</span>
+                <span class="badge ${done ? "badge-done" : "badge-unread"}">
+                  ${done ? "✅ დასრულებული" : read ? "📖 წაკითხული" : "✨ წაუკითხავი"}
+                </span>
+              </div>
+              <h3 style="margin:0 0 4px; font-size:18px;">${escapeHtml(st.title)}</h3>
+              <div style="font-size:13px; color:var(--ink-muted); font-weight:600;">ავტორი: ${escapeHtml(st.author)}</div>
+              
+            </div>
+
+            <div style="display:flex; gap:8px; align-items:center; justify-content:space-between; margin-top:8px;">
+              <button type="button" class="btn-primary" style="flex:1;" onclick="openStory('${st.id}')">
+                📖 ტექსტი და დავალებები
+              </button>
+              <button type="button" class="btn-secondary" aria-label="რჩეულებში მონიშვნა" onclick="toggleFavoriteStory('${st.id}')">
+                ${isFav ? "❤️" : "🤍"}
+              </button>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function toggleFavoriteStory(storyId) {
+      const student = ensureStudentOrPrompt();
+      if (!Array.isArray(student.favorites)) student.favorites = [];
+      const idx = student.favorites.indexOf(storyId);
+      if (idx >= 0) student.favorites.splice(idx, 1);
+      else student.favorites.push(storyId);
+      saveStore();
+      renderFilteredStories();
+      if (currentStoryId === storyId) updateFavoriteButtonState();
+    }
+
+    function toggleFavoriteCurrentStory() {
+      if (currentStoryId) toggleFavoriteStory(currentStoryId);
+    }
+
+    function updateFavoriteButtonState() {
+      const student = getCurrentStudent();
+      const isFav = Boolean(student?.favorites?.includes(currentStoryId));
+      document.getElementById("btnToggleFavStory").textContent = isFav ? "❤️ რჩეულებშია" : "🤍 რჩეულებში დამატება";
+    }
+
+    // =========================================================================
+    // 8. STORY READER, FULL TEXT, CHUNK MODE & WORKING TTS AUDIO
+    // =========================================================================
+    function openStory(storyId) {
+      const story = STORIES.find((s) => s.id === storyId);
+      if (!story) return;
+
+      stopAudioReading();
+      const student = ensureStudentOrPrompt();
+      currentStoryId = story.id;
+      currentWorldId = story.world;
+      readingMode = "full";
+      revealedChunksCount = story.paragraphs.length;
+
+      if (!Array.isArray(student.readStories)) student.readStories = [];
+      if (!student.readStories.includes(story.id)) student.readStories.push(story.id);
+      if (!Array.isArray(student.visitedWorlds)) student.visitedWorlds = [];
+      if (!student.visitedWorlds.includes(story.world)) student.visitedWorlds.push(story.world);
+      saveStore();
+      updateTopbarBadge();
+
+      document.getElementById("storyTitleHeading").textContent = story.title;
+      document.getElementById("storyAuthorLine").textContent = `ავტორი / წყარო: ${story.author}`;
+      const sourceNote = document.getElementById("storySourceNote");
+      if (sourceNote) sourceNote.textContent = "შენიშვნა: ქვემოთ მოცემულია აპლიკაციაში არსებული ტექსტის ყველა ნაწილი. ეს ჯერ არ ადასტურებს, რომ ტექსტი კონკრეტული წიგნის ან თარგმანის სრული, უცვლელი ვერსიაა. წყარო და გამოცემა გადასამოწმებელია.";
+      document.getElementById("storyIllustrationBox").innerHTML = getStoryIllustrationSvg(story);
+
+      const wInfo = WORLDS.find((w) => w.id === story.world);
+      document.getElementById("storyMetaBadges").innerHTML = `
+        <span class="badge badge-grade">${toRomanGrade(story.grade)} კლასი</span>
+        <span class="badge badge-genre">${escapeHtml(story.genre)}</span>
+        <span class="badge">${wInfo ? `${wInfo.emoji} ${escapeHtml(wInfo.name)}` : ""}</span>
+      `;
+
+      document.getElementById("audioStatusNote").textContent =
+        "მზადაა ხმოვანი წაკითხვისთვის — დააჭირე ღილაკს „🔊 ხმოვანი წაკითხვა“ (ტექსტი იკითხება ეტაპობრივად, აბზაც-აბზაც).";
+
+      populateVoiceSelector();
+      updateFavoriteButtonState();
+      updateReadingModeButtons();
+      renderStoryText(story);
+      renderGlossary(story);
+      renderStoryTasks(story);
+      updateStoryProgressIndicator(story);
+
+      navigateTo("story");
+    }
+
+    function adjustFontSize(delta) {
+      const current = parseInt(getComputedStyle(document.documentElement).getPropertyValue("--font-size-story"), 10) || 21;
+      const next = Math.min(36, Math.max(16, current + delta));
+      document.documentElement.style.setProperty("--font-size-story", `${next}px`);
+    }
+
+    function setReadingMode(mode) {
+      const story = STORIES.find((s) => s.id === currentStoryId);
+      if (!story) return;
+      readingMode = mode;
+      revealedChunksCount = mode === "chunk" ? 1 : story.paragraphs.length;
+      updateReadingModeButtons();
+      renderStoryText(story);
+    }
+
+    function updateReadingModeButtons() {
+      const btnFull = document.getElementById("btnModeFull");
+      const btnChunk = document.getElementById("btnModeChunk");
+      const btnNext = document.getElementById("btnNextChunk");
+      btnFull.classList.toggle("active", readingMode === "full");
+      btnChunk.classList.toggle("active", readingMode === "chunk");
+      btnNext.style.display = readingMode === "chunk" ? "inline-flex" : "none";
+    }
+
+    function hasConfirmedPrediction(story) {
+      if (!story || story.paragraphs.length <= 2) return true;
+      const student = getCurrentStudent();
+      return Boolean(student?.predictions?.[story.id]);
+    }
+
+    function selectPredictionPreset(storyId, optIdx) {
+      selectedPredictionOption[storyId] = optIdx;
+      const card = document.getElementById("predictionGateCard");
+      if (!card) return;
+      card.querySelectorAll(".prediction-opt-btn").forEach((btn, idx) => {
+        btn.classList.toggle("selected", idx === optIdx);
+      });
+    }
+
+    function submitStoryPrediction(storyId) {
+      const story = STORIES.find((s) => s.id === storyId);
+      if (!story) return;
+      const customInput = document.getElementById("predictionCustomInput");
+      const customVal = (customInput?.value || "").trim();
+      const pickedIdx = selectedPredictionOption[storyId];
+      const presetVal = typeof pickedIdx === "number" ? (story.predictionOptions?.[pickedIdx] || "") : "";
+      const finalPrediction = customVal || presetVal;
+
+      const warnEl = document.getElementById("predictionWarnMsg");
+      if (!finalPrediction) {
+        if (warnEl) warnEl.style.display = "block";
+        return;
+      }
+
+      const student = ensureStudentOrPrompt();
+      if (!student.predictions) student.predictions = {};
+      if (!student.predictions[story.id]) {
+        student.stars = (student.stars || 0) + 1;
+      }
+      student.predictions[story.id] = finalPrediction;
+      saveStore();
+      updateTopbarBadge();
+
+      if (readingMode === "chunk" && revealedChunksCount < 3) {
+        revealedChunksCount = Math.min(3, story.paragraphs.length);
+      }
+      renderStoryText(story);
+      renderStoryTasks(story);
+    }
+
+    function revealNextChunk() {
+      const story = STORIES.find((s) => s.id === currentStoryId);
+      if (!story) return;
+      const unlocked = hasConfirmedPrediction(story);
+      const maxAllowed = unlocked ? story.paragraphs.length : Math.min(2, story.paragraphs.length);
+      if (revealedChunksCount < maxAllowed) {
+        revealedChunksCount += 1;
+        renderStoryText(story);
+      }
+    }
+
+    function renderStoryText(story) {
+      const container = document.getElementById("storyTextContainer");
+      const student = getCurrentStudent();
+      const savedPrediction = student?.predictions?.[story.id] || "";
+      const unlocked = hasConfirmedPrediction(story);
+      const splitIndex = Math.min(2, story.paragraphs.length);
+
+      let htmlParts = [];
+
+      if (readingMode === "chunk") {
+        const limit = unlocked ? revealedChunksCount : Math.min(revealedChunksCount, splitIndex);
+        const visibleParas = story.paragraphs.slice(0, limit);
+        htmlParts.push(
+          visibleParas
+            .map((p, idx) => `<p class="story-paragraph" id="para-${idx}">${escapeHtml(p)}</p>`)
+            .join("")
+        );
+
+        if (!unlocked && limit >= splitIndex && story.paragraphs.length > splitIndex) {
+          htmlParts.push(renderPredictionGateHtml(story));
+          const lockedParas = story.paragraphs.slice(splitIndex);
+          htmlParts.push(
+            lockedParas
+              .map((p, idx) => `<p class="story-paragraph blurred-locked" id="para-${splitIndex + idx}">${escapeHtml(p)}</p>`)
+              .join("")
+          );
+        } else if (unlocked && savedPrediction) {
+          htmlParts.splice(
+            splitIndex,
+            0,
+            `<div class="prediction-saved-banner">🔮 <strong>შენი ვარაუდი:</strong> „${escapeHtml(savedPrediction)}“ — წაიკითხე დასასრული და შეადარე!</div>`
+          );
+        }
+      } else {
+        const firstPart = story.paragraphs.slice(0, splitIndex);
+        const secondPart = story.paragraphs.slice(splitIndex);
+
+        htmlParts.push(
+          firstPart
+            .map((p, idx) => `<p class="story-paragraph" id="para-${idx}">${escapeHtml(p)}</p>`)
+            .join("")
+        );
+
+        if (secondPart.length > 0) {
+          if (!unlocked) {
+            htmlParts.push(renderPredictionGateHtml(story));
+            htmlParts.push(
+              secondPart
+                .map((p, idx) => `<p class="story-paragraph blurred-locked" id="para-${splitIndex + idx}">${escapeHtml(p)}</p>`)
+                .join("")
+            );
+          } else {
+            if (savedPrediction) {
+              htmlParts.push(
+                `<div class="prediction-saved-banner">🔮 <strong>შენი ვარაუდი:</strong> „${escapeHtml(savedPrediction)}“ — შეადარე, როგორ გაგრძელდა მოთხრობა!</div>`
+              );
+            }
+            htmlParts.push(
+              secondPart
+                .map((p, idx) => `<p class="story-paragraph" id="para-${splitIndex + idx}">${escapeHtml(p)}</p>`)
+                .join("")
+            );
+          }
+        }
+      }
+
+      container.innerHTML = htmlParts.join("");
+
+      const btnNext = document.getElementById("btnNextChunk");
+      if (readingMode === "chunk") {
+        if (!unlocked && revealedChunksCount >= splitIndex && story.paragraphs.length > splitIndex) {
+          btnNext.disabled = true;
+          btnNext.textContent = "🔮 ჯერ დააფიქსირე ვარაუდი";
+        } else {
+          btnNext.disabled = revealedChunksCount >= story.paragraphs.length;
+          btnNext.textContent = revealedChunksCount >= story.paragraphs.length
+            ? "✅ ყველა ნაწილი გამოჩნდა"
+            : `➡️ შემდეგი ნაწილი (${revealedChunksCount}/${story.paragraphs.length})`;
+        }
+      }
+    }
+
+    function renderPredictionGateHtml(story) {
+      const opts = story.predictionOptions || [];
+      const pickedIdx = selectedPredictionOption[story.id];
+      return `
+        <div class="prediction-gate-card" id="predictionGateCard">
+          <div style="font-weight:900; font-size:19px; color:#5b21b6; margin-bottom:6px;">
+            🔮 შეჩერდი და ივარაუდე! როგორ გაგრძელდება მოთხრობა?
+          </div>
+          <p style="margin:0 0 10px; color:var(--ink-muted); font-size:14px;">
+            აირჩიე ერთ-ერთი ვარიანტი ან ჩაწერე შენი იდეა (+1 ⭐), რომ გაიხსნას მოთხრობის მეორე ნაწილი და დავალებები:
+          </p>
+          <div class="prediction-options-list">
+            ${opts.map((opt, idx) => `
+              <button type="button" class="prediction-opt-btn ${pickedIdx === idx ? "selected" : ""}" onclick="selectPredictionPreset('${story.id}', ${idx})">
+                ${idx + 1}. ${escapeHtml(opt)}
+              </button>
+            `).join("")}
+          </div>
+          <label for="predictionCustomInput" style="display:block; font-weight:800; font-size:14px; margin-top:8px;">
+            ✍️ ან დაწერე საკუთარი ვარაუდი:
+          </label>
+          <input id="predictionCustomInput" class="prediction-custom-input" type="text" maxlength="180" placeholder="ჩემი აზრით, შემდეგ მოხდება..." />
+          <div id="predictionWarnMsg" style="display:none; color:#b91c1c; font-weight:700; font-size:13px; margin-top:6px;">
+            👆 გთხოვ, ჯერ აირჩიე სავარაუდო პასუხი ან ჩაწერე შენი ვარაუდი.
+          </div>
+          <div style="margin-top:12px;">
+            <button type="button" class="btn-primary" onclick="submitStoryPrediction('${story.id}')">
+              ✨ ვარაუდის დაფიქსირება და გაგრძელება
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderGlossary(story) {
+      document.getElementById("storyGlossaryList").innerHTML = (story.glossary || [])
+        .map((g) => `<div class="glossary-item">🔹 <strong>${escapeHtml(g.word)}</strong> — ${escapeHtml(g.def)}</div>`)
+        .join("");
+    }
+
+    function populateVoiceSelector() {
+      const sel = document.getElementById("voiceSelect");
+      if (!("speechSynthesis" in window)) {
+        sel.innerHTML = `<option value="">სისტემური ხმა მიუწვდომელია</option>`;
+        return;
+      }
+      availableVoices = window.speechSynthesis.getVoices() || [];
+      if (!availableVoices.length) {
+        sel.innerHTML = `<option value="">ბრაუზერის ნაგულისხმევი ხმა</option>`;
+        return;
+      }
+      // Prefer Georgian or Cyrillic/Latin fallback voices cleanly
+      sel.innerHTML = availableVoices.map((v, i) => {
+        const tag = /ka/i.test(v.lang) ? " (ქართული)" : ` (${v.lang})`;
+        return `<option value="${i}">${escapeHtml(v.name)}${escapeHtml(tag)}</option>`;
+      }).join("");
+
+      const kaIdx = availableVoices.findIndex((v) => /ka/i.test(v.lang));
+      if (kaIdx >= 0) sel.value = String(kaIdx);
+    }
+
+    if ("speechSynthesis" in window) {
+      window.speechSynthesis.onvoiceschanged = populateVoiceSelector;
+    }
+
+    function toggleAudioReading() {
+      const note = document.getElementById("audioStatusNote");
+      const btn = document.getElementById("btnAudioRead");
+
+      if (isSpeaking) {
+        stopAudioReading();
+        note.textContent = "ხმოვანი წაკითხვა შეჩერდა.";
+        return;
+      }
+
+      const story = STORIES.find((s) => s.id === currentStoryId);
+      if (!story) return;
+
+      if (!("speechSynthesis" in window)) {
+        note.textContent = "ამ ბრაუზერში ხმოვანი სინთეზი არ არის ჩართული — გამოიყენე ნაწილებად კითხვა ან შრიფტის გაზრდა.";
+        return;
+      }
+
+      const unlocked = hasConfirmedPrediction(story);
+      const splitIndex = Math.min(2, story.paragraphs.length);
+      const readableParagraphs = unlocked ? story.paragraphs : story.paragraphs.slice(0, splitIndex);
+
+      if (readingMode === "chunk" && revealedChunksCount < readableParagraphs.length) {
+        revealedChunksCount = readableParagraphs.length;
+        renderStoryText(story);
+      }
+
+      window.speechSynthesis.cancel();
+      const selVoiceIdx = parseInt(document.getElementById("voiceSelect")?.value ?? "-1", 10);
+      const chosenVoice = selVoiceIdx >= 0 && availableVoices[selVoiceIdx] ? availableVoices[selVoiceIdx] : null;
+
+      const segments = [story.title, ...readableParagraphs];
+      isSpeaking = true;
+      btn.textContent = "⏹️ გაჩერება";
+
+      let segIndex = 0;
+      const speakNextSegment = () => {
+        if (!isSpeaking || segIndex >= segments.length) {
+          isSpeaking = false;
+          btn.textContent = "🔊 ხმოვანი წაკითხვა";
+          if (!unlocked && story.paragraphs.length > splitIndex) {
+            note.textContent = "🔮 ხმოვანი წაკითხვა შეჩერდა პირველი 2 აბზაცის ბოლოს — დააფიქსირე შენი ვარაუდი, რომ გააგრძელო მოსმენა!";
+          } else {
+            note.textContent = "✅ მოთხრობის ხმოვანი წაკითხვა დასრულდა!";
+          }
+          return;
+        }
+        const textToSpeak = segments[segIndex];
+        note.textContent = segIndex === 0
+          ? `🔊 იკითხება სათაური: „${textToSpeak}“...`
+          : `🔊 იკითხება აბზაცი ${segIndex} / ${readableParagraphs.length}...`;
+
+        const utter = new SpeechSynthesisUtterance(textToSpeak);
+        if (chosenVoice) {
+          utter.voice = chosenVoice;
+          utter.lang = chosenVoice.lang || "ka-GE";
+        } else {
+          utter.lang = "ka-GE";
+        }
+        utter.rate = 0.92;
+        utter.pitch = 1.0;
+
+        utter.onend = () => {
+          segIndex += 1;
+          speakNextSegment();
+        };
+        utter.onerror = (ev) => {
+          if (ev.error === "interrupted" || ev.error === "canceled") return;
+          isSpeaking = false;
+          btn.textContent = "🔊 ხმოვანი წაკითხვა";
+          note.textContent = "⚠️ ხმოვანი წაკითხვა შეწყდა. შეამოწმე მოწყობილობის ხმის პარამეტრები ან სცადე სხვა ხმა სიიდან.";
+        };
+
+        try {
+          window.speechSynthesis.speak(utter);
+        } catch (err) {
+          isSpeaking = false;
+          btn.textContent = "🔊 ხმოვანი წაკითხვა";
+          note.textContent = "⚠️ ხმოვანი წაკითხვის გაშვება ვერ მოხერხდა ამ მოწყობილობაზე.";
+        }
+      };
+
+      speakNextSegment();
+    }
+
+    function stopAudioReading() {
+      isSpeaking = false;
+      const btn = document.getElementById("btnAudioRead");
+      if (btn) btn.textContent = "🔊 ხმოვანი წაკითხვა";
+      try { window.speechSynthesis?.cancel(); } catch (e) {}
+    }
+
+    // =========================================================================
+    // 9. INTERACTIVE TASKS (3-ATTEMPT FEEDBACK)
+    // =========================================================================
+    function renderStoryTasks(story) {
+      const student = getCurrentStudent();
+      const solvedMap = student?.solvedTasks || {};
+      const container = document.getElementById("storyTasksContainer");
+
+      if (!hasConfirmedPrediction(story)) {
+        container.innerHTML = `
+          <div class="tasks-locked-notice">
+            🔒 დავალებები გაიხსნება მას შემდეგ, რაც ტექსტის შუა ნაწილში დააფიქსირებ შენს ვარაუდს და წაიკითხავ მოთხრობის დასასრულს!
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = story.tasks.map((task, idx) => {
+        const rec = solvedMap[task.id] || { attempts: 0, wrongAttempts: 0, correct: false };
+        const picked = selectedTaskOptions[task.id];
+
+        let feedbackHtml = "";
+        if (rec.correct) {
+          feedbackHtml = `<div class="feedback-banner feedback-success">🌟 ყოჩაღ! ${escapeHtml(task.explanation)}</div>`;
+        } else if (rec.wrongAttempts === 1) {
+          feedbackHtml = `<div class="feedback-banner feedback-hint">💡 მინიშნება: ${escapeHtml(task.hint)} სცადე კიდევ ერთხელ — შეცდომა სწავლის ნაწილია!</div>`;
+        } else if (rec.wrongAttempts === 2) {
+          feedbackHtml = `<div class="feedback-banner feedback-hint">🤔 კიდევ ერთი შანსი გაქვს! დაფიქრდი: ${escapeHtml(task.hint)}</div>`;
+        } else if (rec.wrongAttempts >= 3) {
+          feedbackHtml = `<div class="feedback-banner feedback-reveal">📘 სწორი პასუხი: <strong>${escapeHtml(task.options[task.correctIndex])}</strong> — ${escapeHtml(task.explanation)}</div>`;
+        }
+
+        return `
+          <div class="task-card ${rec.correct ? "solved" : ""}" id="card-${task.id}">
+            <span class="task-type-pill">დავალება ${idx + 1} · ${escapeHtml(task.type)}</span>
+            <p style="margin:4px 0 10px; font-weight:700; font-size:16px;">${escapeHtml(task.prompt)}</p>
+
+            <div class="option-list">
+              ${task.options.map((opt, oIdx) => {
+                const isSel = picked === oIdx;
+                return `<button type="button" class="option-btn ${isSel ? "selected" : ""}" onclick="selectTaskOption('${task.id}', ${oIdx})">
+                  ${escapeHtml(opt)}
+                </button>`;
+              }).join("")}
+            </div>
+
+            <button type="button" class="btn-primary" onclick="checkTaskAnswer('${story.id}', '${task.id}')">
+              ✔️ პასუხის შემოწმება
+            </button>
+
+            <div id="feedback-${task.id}">${feedbackHtml}</div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function selectTaskOption(taskId, optionIndex) {
+      selectedTaskOptions[taskId] = optionIndex;
+      const card = document.getElementById(`card-${taskId}`);
+      if (!card) return;
+      card.querySelectorAll(".option-btn").forEach((btn, idx) => {
+        btn.classList.toggle("selected", idx === optionIndex);
+      });
+    }
+
+    function checkTaskAnswer(storyId, taskId) {
+      const story = STORIES.find((s) => s.id === storyId);
+      const task = story?.tasks.find((t) => t.id === taskId);
+      if (!story || !task) return;
+
+      const chosen = selectedTaskOptions[taskId];
+      const fbEl = document.getElementById(`feedback-${taskId}`);
+      if (typeof chosen !== "number") {
+        fbEl.innerHTML = `<div class="feedback-banner feedback-hint">👆 ჯერ აირჩიე ერთ-ერთი პასუხი და შემდეგ შეამოწმე.</div>`;
+        return;
+      }
+
+      const student = ensureStudentOrPrompt();
+      if (!student.solvedTasks) student.solvedTasks = {};
+      if (!student.taskErrorsByType) student.taskErrorsByType = {};
+
+      const rec = student.solvedTasks[taskId] || { attempts: 0, wrongAttempts: 0, correct: false };
+      rec.attempts += 1;
+
+      if (chosen === task.correctIndex) {
+        if (!rec.correct) student.stars = (student.stars || 0) + 1;
+        rec.correct = true;
+        student.solvedTasks[taskId] = rec;
+        saveStore();
+        updateTopbarBadge();
+        updateStoryProgressIndicator(story);
+        document.getElementById(`card-${taskId}`)?.classList.add("solved");
+        fbEl.innerHTML = `<div class="feedback-banner feedback-success">🌟 შესანიშნავია! +1 ვარსკვლავი! ${escapeHtml(task.explanation)}</div>`;
+      } else {
+        if (!rec.correct) {
+          rec.wrongAttempts += 1;
+          student.taskErrorsByType[task.type] = (student.taskErrorsByType[task.type] || 0) + 1;
+        }
+        student.solvedTasks[taskId] = rec;
+        saveStore();
+
+        if (rec.wrongAttempts === 1) {
+          fbEl.innerHTML = `<div class="feedback-banner feedback-hint">💡 პირველი მცდელობა — მინიშნება: ${escapeHtml(task.hint)} სცადე თავიდან!</div>`;
+        } else if (rec.wrongAttempts === 2) {
+          fbEl.innerHTML = `<div class="feedback-banner feedback-hint">🌱 მეორე მცდელობა — არა უშავს, დაფიქრდი: ${escapeHtml(task.hint)}</div>`;
+        } else {
+          fbEl.innerHTML = `<div class="feedback-banner feedback-reveal">📘 აი სწორი პასუხი: <strong>${escapeHtml(task.options[task.correctIndex])}</strong> — ${escapeHtml(task.explanation)}</div>`;
+        }
+      }
+    }
+
+    function updateStoryProgressIndicator(story) {
+      const student = getCurrentStudent();
+      const solvedMap = student?.solvedTasks || {};
+      const doneTasks = story.tasks.filter((t) => solvedMap[t.id]?.correct).length;
+      document.getElementById("storyProgressBadge").textContent =
+        `დავალებები: ${doneTasks} / ${story.tasks.length} შესრულდა`;
+    }
+
+    function markStoryCompleted() {
+      const story = STORIES.find((s) => s.id === currentStoryId);
+      if (!story) return;
+      const student = ensureStudentOrPrompt();
+
+      if (!Array.isArray(student.completedStories)) student.completedStories = [];
+      if (!student.completedStories.includes(story.id)) {
+        student.completedStories.push(story.id);
+        student.stars = (student.stars || 0) + 2;
+      }
+      saveStore();
+      updateTopbarBadge();
+
+      const worldStories = STORIES.filter((s) => s.world === story.world);
+      const allWorldDone = worldStories.every((s) => student.completedStories.includes(s.id));
+      const worldObj = WORLDS.find((w) => w.id === story.world);
+
+      if (allWorldDone && worldObj) {
+        openCelebrationModal(
+          "🎊 სამყარო სრულად დასრულდა!",
+          `გილოცავ, ${student.name}! შენ დაასრულე „${worldObj.name}“! მიიღე დამატებითი ჯილდო და გააგრძელე ახალი სამყაროების აღმოჩენა.`,
+          false
+        );
+      } else {
+        openCelebrationModal(
+          "⭐ მოთხრობა დასრულებულია!",
+          `ყოჩაღ, ${student.name}! მოთხრობა „${story.title}“ მონიშნულია დასრულებულად რუკაზე.`,
+          false
+        );
+      }
+    }
+
+    // =========================================================================
+    // 10. PASSPORT, CERTIFICATE & CELEBRATION
+    // =========================================================================
+    function renderPassport() {
+      const student = ensureStudentOrPrompt();
+      const solvedMap = student.solvedTasks || {};
+      const solvedCount = Object.values(solvedMap).filter((v) => v.correct).length;
+      const completedCount = (student.completedStories || []).length;
+      const visitedCount = (student.visitedWorlds || []).length;
+
+      document.getElementById("passportSubtitle").textContent =
+        `მოსწავლე: ${student.name} · კლასი: ${toRomanGrade(student.grade)}`;
+      document.getElementById("statReadCount").textContent = String(completedCount);
+      document.getElementById("statTasksCount").textContent = String(solvedCount);
+      document.getElementById("statStarsCount").textContent = `${student.stars || 0} ⭐`;
+      document.getElementById("statWorldsCount").textContent = `${visitedCount} / ${WORLDS.length}`;
+
+      document.getElementById("btnCertificate").disabled = completedCount < 1 && solvedCount < 1;
+
+      document.getElementById("badgesContainer").innerHTML = BADGES.map((b) => {
+        const unlocked = b.check(student);
+        return `
+          <div class="badge-item ${unlocked ? "unlocked" : ""}">
+            <div style="font-weight:800; font-size:15px;">${unlocked ? "🏅" : "🔒"} ${escapeHtml(b.title)}</div>
+            <div style="font-size:13px; color:var(--ink-muted); margin-top:4px;">${escapeHtml(b.desc)}</div>
+          </div>
+        `;
+      }).join("");
+
+      const completedTitles = (student.completedStories || []).map((id) => STORIES.find((s) => s.id === id)?.title).filter(Boolean);
+      const favTitles = (student.favorites || []).map((id) => STORIES.find((s) => s.id === id)?.title).filter(Boolean);
+
+      document.getElementById("passportStoriesSummary").innerHTML = `
+        <p><strong>✅ დასრულებული მოთხრობები:</strong> ${completedTitles.length ? completedTitles.map(escapeHtml).join(", ") : "ჯერ არ არის მონიშნული"}</p>
+        <p><strong>❤️ საყვარელი მოთხრობები:</strong> ${favTitles.length ? favTitles.map(escapeHtml).join(", ") : "ჯერ არ არის დამატებული"}</p>
+      `;
+    }
+
+    function resetCurrentStudentProgress() {
+      const student = getCurrentStudent();
+      if (!student) return;
+      store.students[student.id] = createDefaultStudent(student.id, student.name, student.grade);
+      selectedTaskOptions = {};
+      saveStore();
+      updateTopbarBadge();
+      renderPassport();
+    }
+
+    function openCertificateModal() {
+      const student = ensureStudentOrPrompt();
+      const solvedCount = Object.values(student.solvedTasks || {}).filter((v) => v.correct).length;
+      const completedCount = (student.completedStories || []).length;
+
+      const certBox = document.getElementById("certificateDetails");
+      certBox.style.display = "block";
+      certBox.innerHTML = `
+        <div style="font-weight:900; font-size:18px; color:#92400e; margin-bottom:6px;">📜 „მოთხრობების რუკის“ მკვლევრის სიგელი</div>
+        <div><strong>მოსწავლე:</strong> ${escapeHtml(student.name)} (${toRomanGrade(student.grade)} კლასი)</div>
+        <div><strong>დასრულებული მოთხრობები:</strong> ${completedCount}</div>
+        <div><strong>შესრულებული დავალებები:</strong> ${solvedCount}</div>
+        <div><strong>შეგროვებული ვარსკვლავები:</strong> ${student.stars || 0} ⭐</div>
+        <div style="margin-top:8px; font-style:italic;">კითხვის სიყვარულის, ცნობისმოყვარეობისა და მცდელობისთვის!</div>
+      `;
+      document.getElementById("btnPrintCert").style.display = "inline-flex";
+      document.getElementById("celebrationEmoji").textContent = "🏆";
+      document.getElementById("celebrationTitle").textContent = "სპეციალური სიგელი";
+      document.getElementById("celebrationMessage").textContent = "შეგიძლია დაბეჭდო ან შეინახო სიგელი.";
+      document.getElementById("celebrationModal").classList.add("open");
+      spawnConfetti();
+    }
+
+    function openCelebrationModal(title, message, showCert) {
+      document.getElementById("certificateDetails").style.display = showCert ? "block" : "none";
+      document.getElementById("btnPrintCert").style.display = showCert ? "inline-flex" : "none";
+      document.getElementById("celebrationEmoji").textContent = "🎉";
+      document.getElementById("celebrationTitle").textContent = title;
+      document.getElementById("celebrationMessage").textContent = message;
+      document.getElementById("celebrationModal").classList.add("open");
+      spawnConfetti();
+    }
+
+    function closeCelebrationModal() {
+      document.getElementById("celebrationModal").classList.remove("open");
+    }
+
+    function spawnConfetti() {
+      const card = document.getElementById("celebrationCard");
+      const colors = ["#ef4444", "#f59e0b", "#10b981", "#3b82f6", "#8b5cf6"];
+      for (let i = 0; i < 14; i++) {
+        const dot = document.createElement("span");
+        dot.className = "confetti-dot";
+        dot.style.background = colors[i % colors.length];
+        dot.style.left = `${10 + ((i * 6) % 80)}%`;
+        dot.style.top = `${55 + ((i * 3) % 25)}%`;
+        card.appendChild(dot);
+        setTimeout(() => dot.remove(), 1700);
+      }
+    }
+
+    // =========================================================================
+    // 11. TEACHER VIEW
+    // =========================================================================
+    function renderTeacherView() {
+      const sel = document.getElementById("teacherSelectStory");
+      sel.innerHTML = STORIES.map((s) => {
+        const selectedAttr = store.teacherFeaturedStoryId === s.id ? "selected" : "";
+        return `<option value="${s.id}" ${selectedAttr}>${toRomanGrade(s.grade)} კლასი — ${escapeHtml(s.title)}</option>`;
+      }).join("");
+
+      const tbody = document.getElementById("teacherStudentsBody");
+      const studentsArr = Object.values(store.students);
+      if (!studentsArr.length) {
+        tbody.innerHTML = `<tr><td colspan="7">ჯერ მოსწავლის მონაცემები არ არის შენახული.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = studentsArr.map((st) => {
+        const solvedEntries = Object.values(st.solvedTasks || {});
+        const correctCount = solvedEntries.filter((e) => e.correct).length;
+        const wrongCount = solvedEntries.reduce((acc, e) => acc + (e.wrongAttempts || 0), 0);
+        const errEntries = Object.entries(st.taskErrorsByType || {}).sort((a, b) => b[1] - a[1]);
+        const struggleText = errEntries.length
+          ? errEntries.slice(0, 2).map(([k, v]) => `${k} (${v} შეცდომა)`).join(", ")
+          : "სირთულეები არ დაფიქსირებულა";
+
+        return `
+          <tr>
+            <td><strong>${escapeHtml(st.name)}</strong></td>
+            <td>${toRomanGrade(st.grade)} კლასი</td>
+            <td>${(st.completedStories || []).length} / ${STORIES.length}</td>
+            <td>${correctCount}</td>
+            <td>${correctCount} სწორი / ${wrongCount} შეცდომა</td>
+            <td>${st.stars || 0} ⭐</td>
+            <td>${escapeHtml(struggleText)}</td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    function setTeacherFeaturedStory() {
+      const val = document.getElementById("teacherSelectStory").value;
+      store.teacherFeaturedStoryId = val || null;
+      saveStore();
+      renderMapAndStories();
+      openCelebrationModal("მონიშვნა შენახულია", "მასწავლებლის მიერ არჩეული მოთხრობა გამოჩნდება რუკის გვერდზე.", false);
+    }
+
+    function clearTeacherFeaturedStory() {
+      store.teacherFeaturedStoryId = null;
+      saveStore();
+      renderMapAndStories();
+    }
+
+    // =========================================================================
+    // 12. UTILITIES & INIT
+    // =========================================================================
+    function escapeHtml(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function escapeAttr(str) {
+      return escapeHtml(str).replace(/'/g, "&#39;");
+    }
+
+    populateGenreFilter();
+    populateVoiceSelector();
+    updateTopbarBadge();
+    renderMapAndStories();
+  </script>
+</body>
+</html>
