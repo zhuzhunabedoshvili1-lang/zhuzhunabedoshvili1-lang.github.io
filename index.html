@@ -1,0 +1,2641 @@
+<!DOCTYPE html>
+<html lang="ka">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>მოთხრობების რუკა — მოგზაურობა ქართული წიგნების სამყაროში</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Georgian:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    * {
+      font-family: 'Noto Sans Georgian', sans-serif;
+    }
+
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-8px); }
+    }
+
+    @keyframes driftCloud {
+      0% { transform: translateX(-10px); }
+      50% { transform: translateX(14px); }
+      100% { transform: translateX(-10px); }
+    }
+
+    @keyframes pulseGlow {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(250, 204, 21, 0.55); }
+      50% { box-shadow: 0 0 0 12px rgba(250, 204, 21, 0); }
+    }
+
+    @keyframes popIn {
+      0% { transform: scale(0.92); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    @keyframes hopJump {
+      0% { transform: translateY(0) scale(1); }
+      35% { transform: translateY(-28px) scale(1.22); }
+      65% { transform: translateY(-10px) scale(1.08); }
+      100% { transform: translateY(0) scale(1); }
+    }
+
+    .float-slow {
+      animation: floatSlow 4s ease-in-out infinite;
+    }
+
+    .float-delayed {
+      animation: floatSlow 4.8s ease-in-out 1.2s infinite;
+    }
+
+    .drift-cloud {
+      animation: driftCloud 9s ease-in-out infinite;
+    }
+
+    .pulse-glow {
+      animation: pulseGlow 2.4s infinite;
+    }
+
+    .pop-in {
+      animation: popIn 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    .avatar-hop {
+      animation: hopJump 0.8s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .vocab-word {
+      background: linear-gradient(120deg, #fef08a 0%, #fde047 100%);
+      color: #713f12;
+      padding: 1px 6px;
+      border-radius: 8px;
+      font-weight: 700;
+      cursor: pointer;
+      border-bottom: 2px dashed #ca8a04;
+      transition: all 0.2s ease;
+      display: inline-block;
+    }
+
+    .vocab-word:hover {
+      transform: translateY(-1px) scale(1.03);
+      background: #facc15;
+    }
+
+    .night-mode .vocab-word {
+      background: #854d0e;
+      color: #fef9c3;
+      border-bottom-color: #facc15;
+    }
+
+    .sentence-active {
+      background-color: rgba(56, 189, 248, 0.24);
+      border-radius: 8px;
+      padding: 2px 4px;
+      transition: background-color 0.25s ease;
+    }
+
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: rgba(0, 0, 0, 0.04);
+      border-radius: 10px;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(99, 102, 241, 0.35);
+      border-radius: 10px;
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-gradient-to-b from-sky-200 via-indigo-50 to-amber-50 text-slate-800 selection:bg-amber-200">
+
+  <!-- Decorative Floating Sky Elements -->
+  <div class="fixed inset-0 pointer-events-none overflow-hidden z-0">
+    <div class="drift-cloud absolute top-16 left-8 text-5xl opacity-60">☁️</div>
+    <div class="drift-cloud absolute top-28 right-12 text-6xl opacity-50" style="animation-delay: 2s;">☁️</div>
+    <div class="float-slow absolute bottom-12 left-10 text-3xl opacity-40">✨</div>
+    <div class="float-delayed absolute top-1/2 right-6 text-3xl opacity-40">🌟</div>
+  </div>
+
+  <!-- Top Navigation Bar -->
+  <header class="sticky top-0 z-40 bg-white/90 backdrop-blur-md border-b-2 border-indigo-100 shadow-sm">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+      <!-- Brand / Logo -->
+      <div onclick="navigateTo('map')" class="flex items-center gap-3 cursor-pointer group">
+        <div class="w-11 h-11 sm:w-12 sm:h-12 rounded-2xl bg-gradient-to-br from-amber-400 via-orange-400 to-rose-500 flex items-center justify-center text-2xl shadow-md group-hover:scale-105 transition-transform">
+          🧭
+        </div>
+        <div>
+          <h1 class="text-base sm:text-xl font-extrabold bg-gradient-to-r from-indigo-700 via-purple-700 to-rose-600 bg-clip-text text-transparent leading-tight">
+            მოთხრობების რუკა
+          </h1>
+          <p class="text-xs text-slate-500 font-medium hidden sm:block">ქართველი კლასიკოსები და სათავგადასავლო ბილიკი (I–IV კლასები)</p>
+        </div>
+      </div>
+
+      <!-- Main Navigation Pills -->
+      <nav class="flex items-center gap-1.5 sm:gap-2 bg-slate-100/90 p-1.5 rounded-2xl border border-slate-200/80">
+        <button id="nav-map" onclick="navigateTo('map')" class="nav-btn px-3 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-1.5 transition-all bg-indigo-600 text-white shadow">
+          <span>🗺️</span>
+          <span>მთავარი რუკა</span>
+        </button>
+        <button id="nav-journey" onclick="navigateTo('journey')" class="nav-btn px-3 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-1.5 transition-all text-slate-700 hover:bg-white">
+          <span>🏕️</span>
+          <span>სათავგადასავლო ბილიკი</span>
+        </button>
+        <button id="nav-passport" onclick="navigateTo('passport')" class="nav-btn px-3 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-1.5 transition-all text-slate-700 hover:bg-white">
+          <span>🎒</span>
+          <span>პასპორტი</span>
+          <span id="nav-stars-badge" class="ml-0.5 px-2 py-0.5 text-xs rounded-full bg-amber-400 text-amber-950 font-extrabold">0 ⭐</span>
+        </button>
+        <button id="nav-teacher" onclick="navigateTo('teacher')" class="nav-btn px-3 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-1.5 transition-all text-slate-700 hover:bg-white">
+          <span>👩‍🏫</span>
+          <span>მასწავლებელი</span>
+        </button>
+      </nav>
+
+      <!-- Active Explorer Mini-Card -->
+      <div onclick="navigateTo('passport')" class="hidden xl:flex items-center gap-2.5 bg-gradient-to-r from-amber-50 to-orange-50 border border-amber-200 px-3.5 py-1.5 rounded-2xl cursor-pointer hover:shadow-md transition">
+        <span id="header-avatar" class="text-2xl">🦊</span>
+        <div class="text-left">
+          <div id="header-student-name" class="text-xs font-extrabold text-slate-800">პატარა მკვლევარი</div>
+          <div id="header-level-name" class="text-[11px] font-semibold text-amber-700">დამწყები მკითხველი</div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content Container -->
+  <main id="app-container" class="relative z-10 max-w-7xl mx-auto px-3 sm:px-6 py-6 sm:py-8">
+    <!-- Dynamic Views Rendered Here -->
+  </main>
+
+  <!-- Vocabulary Word Modal -->
+  <div id="vocab-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border-4 border-amber-300 pop-in">
+      <div class="flex items-start justify-between gap-3 mb-3">
+        <div class="flex items-center gap-2.5">
+          <span class="text-3xl">💎</span>
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-amber-600">სიტყვის განმარტება</span>
+            <h3 id="vocab-modal-word" class="text-2xl font-extrabold text-slate-800">სიტყვა</h3>
+          </div>
+        </div>
+        <button onclick="closeVocabModal()" class="w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-slate-600 font-bold">✕</button>
+      </div>
+      <p id="vocab-modal-def" class="text-base text-slate-700 bg-amber-50/80 p-4 rounded-2xl border border-amber-200 leading-relaxed mb-5">
+        განმარტება...
+      </p>
+      <div class="flex flex-wrap items-center justify-end gap-2.5">
+        <button onclick="closeVocabModal()" class="px-4 py-2.5 rounded-xl font-bold text-slate-600 bg-slate-100 hover:bg-slate-200 transition">
+          დახურვა
+        </button>
+        <button id="save-vocab-btn" onclick="saveCurrentVocabWord()" class="px-5 py-2.5 rounded-xl font-bold text-white bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 shadow-md flex items-center gap-2 transition">
+          <span>✨</span>
+          <span>დაამატე სიტყვების საგანძურში</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification Banner -->
+  <div id="toast-box" class="fixed bottom-5 right-5 z-50 hidden max-w-sm bg-slate-900 text-white px-5 py-3.5 rounded-2xl shadow-2xl border border-slate-700 flex items-center gap-3 pop-in">
+    <span id="toast-icon" class="text-2xl">🌟</span>
+    <p id="toast-message" class="text-sm font-semibold leading-snug"></p>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. DATA & EDUCATIONAL CONTENT (GEORGIAN WRITERS + ADVENTURE MAP)
+    // =========================================================================
+
+    const AVATARS = [
+      { id: 'explorer', icon: '🧒', name: 'პატარა მკვლევარი', desc: 'ცნობისმოყვარე მოგზაური კომპასით' },
+      { id: 'fox', icon: '🦊', name: 'ჭკვიანი მელა', desc: 'სწრაფად პოულობს დამალულ მინიშნებებს' },
+      { id: 'bunny', icon: '🐰', name: 'მხიარული კურდღელი', desc: 'უყვარს ზღაპრები და თავგადასავლები' },
+      { id: 'owl', icon: '🦉', name: 'ბრძენი ბუ', desc: 'აგროვებს იშვიათ სიტყვებსა და ცოდნას' }
+    ];
+
+    const READER_LEVELS = [
+      { minStars: 0, title: 'დამწყები მკითხველი', icon: '🌱', color: 'text-emerald-700 bg-emerald-100' },
+      { minStars: 6, title: 'სიტყვების მაძიებელი', icon: '🔍', color: 'text-sky-700 bg-sky-100' },
+      { minStars: 15, title: 'მოთხრობის მკვლევარი', icon: '🧭', color: 'text-purple-700 bg-purple-100' },
+      { minStars: 27, title: 'წიგნების მცველი', icon: '👑', color: 'text-amber-800 bg-amber-200' }
+    ];
+
+    // სათავგადასავლო ბილიკის ლოკაციები (ბავშვი ყოველი მოთხრობის შემდეგ გადახტება ახალ ადგილას და თამაშობს მინი-თამაშს!)
+    const ADVENTURE_STOPS = [
+      {
+        step: 0,
+        zone: 'მზიანი სოფლის ეზო',
+        biome: 'სტარტი',
+        icon: '🏡',
+        bg: 'from-emerald-100 to-lime-200 border-emerald-300',
+        desc: 'აქედან იწყება შენი დიდი მოგზაურობა! წაიკითხე პირველი მოთხრობა და გადახტი ჯადოსნურ ტყეში.',
+        miniGame: {
+          type: 'riddle',
+          title: 'ეზოს გამოცანა',
+          question: 'ხმა არ აქვს და ლაპარაკობს, ფეხი არ აქვს და მთელ ქვეყანას მოგატარებს. რა არის?',
+          options: ['წიგნი', 'საათი', 'მდინარე'],
+          correctIdx: 0,
+          rewardText: 'ყოჩაღ! წიგნი მართლაც ყველგან გვამოგზაურებს!'
+        }
+      },
+      {
+        step: 1,
+        zone: 'ვაჟას იდუმალი ტყე',
+        biome: 'ტყის ზონა',
+        icon: '🌲',
+        bg: 'from-green-200 to-emerald-300 border-green-400',
+        desc: 'შენ გადახტი უღრან ტყეში, სადაც შვლის ნუკრი, ია და პატარა წყარო ცხოვრობენ!',
+        miniGame: {
+          type: 'forest-search',
+          title: 'ტყის საგანძურის პოვნა',
+          question: 'დააჭირე ტყის ბუჩქებს და იპოვე, სად იმალება მორცხვი ლურჯი ია!',
+          cards: [
+            { icon: '🍄', label: 'სოკო', found: false, msg: 'აქ წითელქუდა სოკოა! სცადე სხვა ბუჩქი.' },
+            { icon: '🌸', label: 'ლურჯი ია', found: true, msg: 'იპოვე! ნაზი ლურჯი ია ხის ძირას ამოსულა!' },
+            { icon: '🐿️', label: 'ციყვი', found: false, msg: 'აქ ციყვი კაკალს აკნატუნებს! კიდევ სცადე.' }
+          ],
+          rewardText: 'შესანიშნავია! ტყის საიდუმლო ამოხსენი!'
+        }
+      },
+      {
+        step: 2,
+        zone: 'მჩქეფარე მდინარის ხიდი',
+        biome: 'მდინარის ზონა',
+        icon: '🌉',
+        bg: 'from-cyan-200 to-sky-300 border-cyan-400',
+        desc: 'ტყე გაიარე და ანკარა მდინარეს მიადექი! გადადი ქვის ხიდზე.',
+        miniGame: {
+          type: 'riddle',
+          title: 'მდინარის მცველის კითხვა',
+          question: 'რომელმა ქართველმა მწერალმა დაწერა „შვლის ნუკრის ნაამბობი“ და „ხმელი წიფელი“?',
+          options: ['ვაჟა-ფშაველამ', 'ნოდარ დუმბაძემ', 'სულხან-საბა ორბელიანმა'],
+          correctIdx: 0,
+          rewardText: 'ზუსტია! ვაჟა-ფშაველა ბუნების დიდი მგოსანია!'
+        }
+      },
+      {
+        step: 3,
+        zone: 'ოქროს ქვიშის უდაბნო',
+        biome: 'უდაბნოს ოაზისი',
+        icon: '🏜️',
+        bg: 'from-amber-200 via-orange-200 to-yellow-300 border-amber-400',
+        desc: 'ვაშა! შენ გაიარე ტყე, გადალახე მდინარე და ცხელ, ოქროსფერ უდაბნოში აღმოჩნდი! იპოვე ოაზისი ქვიშაში.',
+        miniGame: {
+          type: 'desert-oasis',
+          title: 'უდაბნოს ოაზისის თამაში',
+          question: 'უდაბნოში ქვიშის დიუნების უკან გრილი ოაზისი და პალმები იმალება. აირჩიე სწორი ბილიკი!',
+          cards: [
+            { icon: '🌵', label: 'კაქტუსი', found: false, msg: 'აქ მხოლოდ ეკლიანი კაქტუსია! სხვა დიუნა სცადე.' },
+            { icon: '🐪', label: 'აქლემი', found: false, msg: 'აქლემი გიღიმის, მაგრამ ოაზისი გვერდითაა!' },
+            { icon: '🌴', label: 'ოაზისი და წყარო', found: true, msg: 'ურა! იპოვე გრილი ოაზისი პალმებითა და ანკარა წყლით!' }
+          ],
+          rewardText: 'უდაბნოს მკვლევარი ხარ! ოაზისი ნაპოვნია!'
+        }
+      },
+      {
+        step: 4,
+        zone: 'კავკასიონის თოვლიანი მწვერვალი',
+        biome: 'მთების ზონა',
+        icon: '🏔️',
+        bg: 'from-indigo-200 to-purple-300 border-indigo-400',
+        desc: 'უდაბნოდან მაღალ მთებში ახვედი, სადაც არწივები დაფრინავენ და ღრუბლები ახლოსაა!',
+        miniGame: {
+          type: 'riddle',
+          title: 'მთის ექოს გამოცანა',
+          question: 'ვინ გვიამბო მხიარული და თბილი ამბები სოფელ ხიდისთავზე, ბებია ოლღასა და ზურიკელაზე?',
+          options: ['ნოდარ დუმბაძემ', 'იაკობ გოგებაშვილმა', 'რევაზ ინანიშვილმა'],
+          correctIdx: 0,
+          rewardText: 'ბრავო! ნოდარ დუმბაძის იუმორი და სითბო ყველას უყვარს!'
+        }
+      },
+      {
+        step: 5,
+        zone: 'ვარსკვლავების ციხესიმაგრე',
+        biome: 'ფინალური სამეფო',
+        icon: '🏰',
+        bg: 'from-fuchsia-200 via-purple-200 to-amber-200 border-purple-400',
+        desc: 'შენ მთელი რუკა გაიარე — ტყიდან უდაბნომდე და მწვერვალებამდე! ნამდვილი წიგნების გმირი ხარ!',
+        miniGame: {
+          type: 'desert-oasis',
+          title: 'სამეფო სკივრის გახსნა',
+          question: 'აირჩიე ჯადოსნური სკივრი, რომელშიც ქართული ზღაპრების გვირგვინი ინახება!',
+          cards: [
+            { icon: '📦', label: 'ხის ყუთი', found: false, msg: 'აქ ძველი რუკებია. სცადე სხვა სკივრი!' },
+            { icon: '👑', label: 'ოქროს გვირგვინი', found: true, msg: 'გილოცავ! შენ მოიპოვე წიგნების მცველის გვირგვინი!' },
+            { icon: '🗝️', label: 'ვერცხლის გასაღები', found: false, msg: 'აქ ჯადოსნური გასაღებია!' }
+          ],
+          rewardText: 'შენ დაიპყარი მთელი სათავგადასავლო რუკა!'
+        }
+      }
+    ];
+
+    const ISLANDS = [
+      {
+        id: 'vazha-world',
+        number: 'I',
+        title: 'ვაჟა-ფშაველას ბუნების სამყარო',
+        subtitle: 'მთის ნაკადულები, ია, შვლის ნუკრი და ბუნების სიყვარული',
+        icon: '🦌',
+        gradient: 'from-emerald-600 via-green-600 to-teal-700',
+        cardBg: 'bg-emerald-50 border-emerald-200',
+        badgeName: 'ბუნების ქომაგი',
+        badgeIcon: '🌿',
+        missionHint: 'მოუსმინე ბუნების ხმას ვაჟა-ფშაველას მოთხრობებში',
+        stories: [
+          {
+            id: 'vazha-ia',
+            title: 'ია (ვაჟა-ფშაველა)',
+            location: 'ფშავის მთის ფერდობი',
+            difficulty: 'მარტივი',
+            ageGroup: '6–9 წელი',
+            duration: '6 წთ',
+            coverIcon: '🌸',
+            prediction: {
+              sceneDesc: 'გაზაფხულის პირველ დღეებში, თოვლის ნაპირას, პატარა ლურჯმა იამ ამოყო თავი და მზეს გაუღიმა.',
+              question: 'შენი აზრით, რას გვიამბობს ვაჟა-ფშაველას პატარა ია?',
+              options: [
+                'როგორ უხარია სიცოცხლე, მზის სითბო და ბუნების გამოღვიძება',
+                'როგორ წავიდა ია ქალაქში ავტობუსით',
+                'როგორ დაიმალა ია მიწის ქვეშ ზაფხულში'
+              ],
+              feedback: 'მართალია! ვაჟასთან ყვავილებსაც კი ცოცხალი, მგრძნობიარე გული აქვთ.'
+            },
+            vocabulary: {
+              'ბუნება': 'ყველაფერი, რაც ჩვენ გარშემოა — მთები, ტყეები, ყვავილები, ცხოველები და ცა.',
+              'ნამი': 'დილის პატარა, გამჭვირვალე წყლის წვეთები ბალახსა და ყვავილებზე.',
+              'სიცოცხლე': 'არსებობა, ზრდა, სუნთქვა და სილამაზით ტკბობა.'
+            },
+            part1: [
+              'მე პატარა [[ია]] ვარ, მთის ფერდობზე ამოსული. ჯერ კიდევ თოვლი იდო გარშემო, როცა თბილმა მზის სხივმა გამაღვიძა.',
+              'ავიხედე მაღლა — ლურჯი ცა დამყურებდა. დილაობით ჩემს ფურცლებზე ვერცხლისფერი [[ნამი]] ბრწყინავდა, ხოლო ნიავი ნაზად მიმღეროდა.'
+            ],
+            midPause: {
+              question: 'შენი აზრით, რატომ უყვარს იას თავისი პატარა ადგილი ტყეში?',
+              options: [
+                'იმიტომ, რომ იქ სუფთა ჰაერია, ჩიტები გალობენ და მთელ ტყეს ალამაზებს',
+                'იმიტომ, რომ იქ ტელევიზორი დგას',
+                'იმიტომ, რომ არავინ ხედავს'
+              ]
+            },
+            part2: [
+              'ჩემ გვერდით პატარა წყარო ჩუხჩუხებდა და მეუბნებოდა: — რა ლამაზი ხარ, იავ, შენი მოსვლით გაზაფხული გვახარე!',
+              'ასე ვცხოვრობ და ვხარობ [[ბუნება]]-ში, რადგან ვიცი, რომ პატარა ყვავილსაც შეუძლია სამყარო გაალამაზოს და ყველას [[სიცოცხლე]] გაუხაროს.'
+            ],
+            activities: {
+              sequencing: [
+                'თბილმა მზის სხივმა თოვლის პირას ამოსული ია გააღვიძა.',
+                'დილაობით იას ფურცლებზე ვერცხლისფერი ნამი ბრწყინავდა.',
+                'პატარა წყარომ იას გაზაფხულის მოსვლა მიულოცა.'
+              ],
+              trueFalse: [
+                { statement: 'ია ცხელ უდაბნოში ამოვიდა.', isTrue: false, hint: 'ია მთის ფერდობზე, თოვლის პირას ამოვიდა!' },
+                { statement: 'პატარა ყვავილსაც შეუძლია სამყაროს გალამაზება.', isTrue: true, hint: 'დიახ, სწორედ ეს არის მოთხრობის მთავარი აზრი!' }
+              ],
+              emotion: {
+                question: 'რა განწყობას გვიქმნის ვაჟა-ფშაველას „ია“?',
+                options: [
+                  { text: 'სინაზის, სიკეთისა და ბუნებისადმი სიყვარულის განწყობას', correct: true },
+                  { text: 'სიბრაზისა და შიშის განწყობას', correct: false, hint: 'ია სიხარულითა და სინაზით გვიყვება თავის ამბავს.' }
+                ]
+              },
+              creativePrompt: 'წარმოიდგინე, რომ ტყეში ამოსულ იას შეხვდი. რას ეტყოდი მას?'
+            }
+          },
+          {
+            id: 'vazha-fawn',
+            title: 'შვლის ნუკრის ნაამბობი (ადაპტირებული)',
+            location: 'უღრანი ტყის ველი',
+            difficulty: 'საშუალო',
+            ageGroup: '7–10 წელი',
+            duration: '8 წთ',
+            coverIcon: '🦌',
+            prediction: {
+              sceneDesc: 'პატარა შვლის ნუკრი დედასთან ერთად ტყის მწვანე მდელოზე დახტის და ხეების შრიალს უსმენს.',
+              question: 'შენი აზრით, რას სთხოვს შვლის ნუკრი ადამიანებს?',
+              options: [
+                'გაუფრთხილდნენ ტყეს, ნუ დააფრთხობენ ცხოველებს და იყვნენ ბუნების მეგობრები',
+                'ტყეში ხმაურიანი მანქანებით შევიდნენ',
+                'ხეები მოჭრან'
+              ],
+              feedback: 'ვაჟა-ფშაველას ეს მოთხრობა ყველა ბავშვს ბუნების დაცვას ასწავლის!'
+            },
+            vocabulary: {
+              'ნუკრი': 'შვლის ან ირმის პატარა შვილი.',
+              'მდელო': 'მწვანე ბალახითა და ყვავილებით დაფარული მინდორი ტყეში.',
+              'მფარველი': 'ვინც სუსტს იცავს და ზრუნავს მასზე.'
+            },
+            part1: [
+              'მე პატარა შვლის [[ნუკრი]] ვარ. ჩემი სახლი მაღალი მთები და მწვანე ტყეა. დილით დედასთან ერთად გავდივარ ყვავილებით მოფენილ [[მდელო]]-ზე.',
+              'ჩვენი მეგობრები არიან ჭიანჭველები, ჩიტები, პეპლები და წყარო, რომელიც გრილ წყალს გვასმევს.'
+            ],
+            midPause: {
+              question: 'შენი აზრით, რა სჭირდებათ ტყის ბინადრებს ბედნიერებისთვის?',
+              options: [
+                'სიმშვიდე, სუფთა ტყე და ადამიანების მზრუნველობა',
+                'დიდი სავაჭრო ცენტრი ტყეში',
+                'ტკბილეულის მაღაზია'
+              ]
+            },
+            part2: [
+              'როცა ტყეში კეთილი ადამიანი შემოდის, ხეებიც კი სიხარულით შრიალებენ. ჩვენ გვინდა, რომ ყველა ბავშვი იყოს ბუნების [[მფარველი]].',
+              'თუ ტყეს დაიცავთ, ჩვენც მშვიდად ვიცხოვრებთ და მთები მუდამ ლამაზი იქნება!'
+            ],
+            activities: {
+              sequencing: [
+                'პატარა შვლის ნუკრი დედასთან ერთად ტყის მდელოზე გავიდა.',
+                'ნუკრმა გაგვაცნო თავისი მეგობრები: ჩიტები, პეპლები და წყარო.',
+                'ნუკრმა ბავშვებს სთხოვა, იყვნენ ბუნების მფარველები.'
+              ],
+              trueFalse: [
+                { statement: 'შვლის ნუკრის სახლი მწვანე ტყე და მაღალი მთებია.', isTrue: true, hint: 'დიახ, ეს მისი მშობლიური სახლია!' },
+                { statement: 'ტყის ბინადრებს ხმაური და ხეების მოჭრა უხარიათ.', isTrue: false, hint: 'მათ სიმშვიდე და ბუნების დაცვა სჭირდებათ.' }
+              ],
+              emotion: {
+                question: 'რას გვასწავლის ვაჟა-ფშაველა ამ მოთხრობით?',
+                options: [
+                  { text: 'რომ ცხოველებსა და მცენარეებს ისევე სჭირდებათ სიყვარული და დაცვა, როგორც ადამიანებს', correct: true },
+                  { text: 'რომ ტყეში სეირნობა არ შეიძლება', correct: false, hint: 'ტყეში სეირნობა კარგია, თუ ბუნებას გავუფრთხილდებით!' }
+                ]
+              },
+              creativePrompt: 'დაწერე ორი წესი: როგორ უნდა მოიქცეს ბავშვი ტყეში, რომ ბუნების მეგობარი იყოს?'
+            }
+          }
+        ]
+      },
+      {
+        id: 'dumbadze-world',
+        number: 'II',
+        title: 'ნოდარ დუმბაძის მზიანი სამყარო',
+        subtitle: 'სიკეთე, იუმორი, ბავშვობის სითბო და მეგობრობა',
+        icon: '☀️',
+        gradient: 'from-amber-500 via-orange-500 to-rose-500',
+        cardBg: 'bg-amber-50 border-amber-200',
+        badgeName: 'მზიანი გული',
+        badgeIcon: '🌻',
+        missionHint: 'იპოვე ღიმილი და სიკეთე ნოდარ დუმბაძის ამბებში',
+        stories: [
+          {
+            id: 'dumbadze-sun',
+            title: 'მზე და კეთილი სიტყვა (ნ. დუმბაძის მოტივებზე)',
+            location: 'გურიის მზიანი ეზო',
+            difficulty: 'მარტივი',
+            ageGroup: '7–10 წელი',
+            duration: '7 წთ',
+            coverIcon: '☀️',
+            prediction: {
+              sceneDesc: 'პატარა სოფლის ეზოში ბებია და შვილიშვილი დილის მზეს ეგებებიან და მეზობლებს თბილად ესალმებიან.',
+              question: 'შენი აზრით, რატომ ადარებს ნოდარ დუმბაძე კეთილ ადამიანს მზეს?',
+              options: [
+                'იმიტომ, რომ კეთილი სიტყვა და ღიმილი ისევე ათბობს გულს, როგორც მზის სხივი',
+                'იმიტომ, რომ მზე ძალიან შორს არის',
+                'იმიტომ, რომ ღამით ბნელა'
+              ],
+              feedback: 'ნოდარ დუმბაძისთვის ადამიანის გულში ანთებული მზე ყველაზე მთავარია!'
+            },
+            vocabulary: {
+              'გულთბილი': 'ადამიანი, რომელიც ყველას სიყვარულით, ღიმილითა და სითბოთი ხვდება.',
+              'იუმორი': 'კეთილი ხუმრობისა და მხიარულების უნარი.',
+              'სიკეთე': 'სხვისთვის უანგაროდ გაკეთებული კარგი საქმე.'
+            },
+            part1: [
+              'ნოდარ დუმბაძე ამბობდა, რომ ყველა ადამიანის გულში პატარა მზე ცხოვრობს. როცა ადამიანი იღიმის და სხვას ეხმარება, ეს მზე უფრო კაშკაშად ანათებს.',
+              'სოფელში ყველას უყვარდა [[გულთბილი]] მოხუცი ბებია, რომელსაც ყოველთვის ჰქონდა მზადა კეთილი სიტყვა და მხიარული [[იუმორი]].'
+            ],
+            midPause: {
+              question: 'შენი აზრით, როგორ შეგვიძლია ჩვენც გავანათოთ სხვისი დღე?',
+              options: [
+                'თბილი მისალმებით, მეგობრის გამხნევებით და დახმარებით',
+                'ბუტიაობით',
+                'მარტო ჯდომით'
+              ]
+            },
+            part2: [
+              'ერთ დღეს პატარა ბიჭმა დაინახა, რომ მეზობელ ბებოს კალათი დაუვარდა და ვაშლები დაებნა. ბიჭმა მაშინვე მიირბინა, ვაშლები აუკრიფა და სახლამდე მიატანინა.',
+              'ბებომ გაიღიმა და უთხრა: — შენს გულში დიდი მზე ანთია, შვილო! ასე ისწავლა ბიჭმა, რომ [[სიკეთე]] ყველაზე დიდი ბედნიერებაა.'
+            ],
+            activities: {
+              sequencing: [
+                'ბიჭმა დაინახა, რომ მეზობელ ბებოს ვაშლები დაებნა.',
+                'მან მაშინვე მიირბინა და ვაშლების აკრეფაში დაეხმარა.',
+                'ბებომ ბიჭს უთხრა, რომ მის გულში დიდი მზე ანთია.'
+              ],
+              trueFalse: [
+                { statement: 'ბიჭმა გვერდით ჩაუარა დაბნეულ ვაშლებს.', isTrue: false, hint: 'პირიქით, ის მაშინვე დაეხმარა ბებოს!' },
+                { statement: 'კეთილი სიტყვა და დახმარება ადამიანებს ათბობს.', isTrue: true, hint: 'დიახ, ეს მზის სხივივითაა!' }
+              ],
+              emotion: {
+                question: 'რას ნიშნავს ფრაზა: „შენს გულში დიდი მზე ანთია“?',
+                options: [
+                  { text: 'რომ ადამიანი ძალიან კეთილი, ყურადღებიანი და თბილია', correct: true },
+                  { text: 'რომ გარეთ ძალიან ცხელა', correct: false, hint: 'ეს გადატანითი მნიშვნელობით სიკეთეს ნიშნავს!' }
+                ]
+              },
+              creativePrompt: 'როგორ გაანათე დღეს ვინმეს დღე კეთილი სიტყვით ან საქციელით?'
+            }
+          },
+          {
+            id: 'dumbadze-dog',
+            title: 'ერთგული მეგობარი (ნ. დუმბაძის სტილში)',
+            location: 'ხიდისთავის ბილიკი',
+            difficulty: 'საშუალო',
+            ageGroup: '8–10 წელი',
+            duration: '8 წთ',
+            coverIcon: '🐕',
+            prediction: {
+              sceneDesc: 'პატარა სოფლის ბიჭს სკოლის გზაზე ყოველდღე ერთგული ცუგა მურა აცილებს და კართან ელოდება.',
+              question: 'შენი აზრით, რატომ არის ცხოველებთან მეგობრობა ასეთი განსაკუთრებული?',
+              options: [
+                'რადგან ერთგული მეგობარი ყოველთვის გრძნობს შენს განწყობას და არასოდეს გტოვებს',
+                'რადგან ცუგა მათემატიკის ამოცანებს წერს',
+                'რადგან ცუგას სკოლაში სიარული ეზარება'
+              ],
+              feedback: 'ვნახოთ, როგორ დაეხმარება მურა თავის პატარა პატრონს!'
+            },
+            vocabulary: {
+              'ერთგულება': 'მეგობრის გვერდში დგომა ნებისმიერ დროს, ჭირსა თუ ლხინში.',
+              'ნისლი': 'სქელი, თეთრი ღრუბელი მიწასთან ახლოს, რომელიც გზის დანახვას ართულებს.'
+            },
+            part1: [
+              'სოფელ ხიდისთავში პატარა ლუკას ჰყავდა მხიარული ძაღლი მურა. ყოველ დილით მურა ლუკას სკოლამდე აცილებდა, კუდს უქიცინებდა და გაკვეთილების დასრულებას ელოდა.',
+              'ერთ შემოდგომის საღამოს მთებიდან სქელი [[ნისლი]] ჩამოწვა და ბილიკი თითქმის აღარ ჩანდა.'
+            ],
+            midPause: {
+              question: 'შენი აზრით, როგორ დაეხმარება მურა ლუკას ნისლში?',
+              options: [
+                'ყნოსვითა და ერთგულებით სწორ ბილიკს იპოვის და სახლამდე მიიყვანს',
+                'ნისლში დაიმალება',
+                'სხვა სოფელში გაიქცევა'
+              ]
+            },
+            part2: [
+              'მურამ მხიარულად დაიყეფა, წინ გაუძღვა ლუკას და უშეცდომოდ მიიყვანა მშობლიური სახლის ჭიშკართან.',
+              'ლუკა მოეხვია მურას და მიხვდა, რა დიდი ძალა აქვს ნამდვილ [[ერთგულება]]-სა და მეგობრობას!'
+            ],
+            activities: {
+              sequencing: [
+                'მურა ყოველ დილით ლუკას სკოლამდე აცილებდა.',
+                'საღამოს სქელი ნისლი ჩამოწვა და გზა აღარ ჩანდა.',
+                'მურამ ლუკას წინ გაუძღვა და სახლამდე მიიყვანა.'
+              ],
+              trueFalse: [
+                { statement: 'მურამ ლუკა ნისლში მარტო დატოვა.', isTrue: false, hint: 'მურამ წინ გაუძღვა და სახლამდე მიიყვანა!' },
+                { statement: 'ნამდვილი მეგობარი რთულ დროს ყოველთვის გეხმარება.', isTrue: true, hint: 'დიახ!' }
+              ],
+              emotion: {
+                question: 'რას გრძნობდა ლუკა სახლის ჭიშკართან მისვლისას?',
+                options: [
+                  { text: 'მადლიერებასა და დიდ სიყვარულს თავისი ერთგული მეგობრის მიმართ', correct: true },
+                  { text: 'ბრაზს', correct: false, hint: 'მურამ მას გზა გაუკვლია!' }
+                ]
+              },
+              creativePrompt: 'მოგვიყევი შენს საყვარელ ცხოველზე ან მეგობარზე: რით გამოირჩევა ის?'
+            }
+          }
+        ]
+      },
+      {
+        id: 'gogebashvili-world',
+        number: 'III',
+        title: 'იაკობ გოგებაშვილის დედა ენა',
+        subtitle: 'უკვდავი საბავშვო მოთხრობები, სიბრძნე და სიკეთის გაკვეთილები',
+        icon: '📖',
+        gradient: 'from-sky-600 via-blue-600 to-indigo-700',
+        cardBg: 'bg-sky-50 border-sky-200',
+        badgeName: 'დედა ენის მკვლევარი',
+        badgeIcon: '🕊️',
+        missionHint: 'ამოიცანი ქართული კლასიკური მოთხრობების სიბრძნე',
+        stories: [
+          {
+            id: 'ant-and-dove',
+            title: 'ჭიანჭველა და მტრედი (ი. გოგებაშვილი)',
+            location: 'ანკარა წყარო',
+            difficulty: 'მარტივი',
+            ageGroup: '6–8 წელი',
+            duration: '5 წთ',
+            coverIcon: '🕊️',
+            prediction: {
+              sceneDesc: 'წყაროსთან მისული პატარა ჭიანჭველა წყალში ჩავარდა, ხეზე მჯდომი თეთრი მტრედი კი მას ხედავს.',
+              question: 'შენი აზრით, როგორ გადაარჩენს მტრედი ჭიანჭველას?',
+              options: [
+                'ხიდან ფოთოლს მოწყვეტს და წყალში ჩაუგდებს, რომ ჭიანჭველა ზედ ავიდეს',
+                'მტრედი გაფრინდება და აღარ დაბრუნდება',
+                'მტრედი წყალს სულ დალევს'
+              ],
+              feedback: 'ვნახოთ, როგორ დაუბრუნებს სიკეთეს პატარა ჭიანჭველაც!'
+            },
+            vocabulary: {
+              'მონადირე': 'ადამიანი, რომელიც ტყეში ნადირობს.',
+              'მადლიერება': 'გაკეთებული სიკეთის დაფასება და მადლობის გადახდა საქმით.'
+            },
+            part1: [
+              'ერთ ცხელ დღეს ჭიანჭველას ძალიან მოსწყურდა და წყაროზე ჩავიდა. უცებ ფეხი დაუცდა, წყალში ჩავარდა და ლამის დაიხრჩო.',
+              'ეს დაინახა ხეზე მჯდომმა მტრედმა, მაშინვე მოწყვიტა ფოთოლი და წყალში ჩაუგდო. ჭიანჭველა ფოთოლზე აცოცდა და ნაპირზე მშვიდობით გამოვიდა.'
+            ],
+            midPause: {
+              question: 'შენი აზრით, როგორ დაეხმარება ჭიანჭველა მტრედს საფრთხის დროს?',
+              options: [
+                'მონადირეს ფეხზე უკბენს, რომ მან მტრედს ვერ ესროლოს',
+                'მტრედს ბუმბულს მოუტანს',
+                'ხეზე ავა და დაიძინებს'
+              ]
+            },
+            part2: [
+              'მეორე დღეს ტყეში [[მონადირე]] შემოვიდა და ხეზე მჯდომ მტრედს დაუმიზნა. ჭიანჭველამ ეს შენიშნა, მიირბინა და მონადირეს ფეხზე მაგრად უკბინა.',
+              'მონადირე შეკრთა, მტრედმა ხმა გაიგონა და გაფრინდა. ასე გადაიხადა პატარა ჭიანჭველამ [[მადლიერება]] და დაამტკიცა, რომ სიკეთე არასოდეს იკარგება!'
+            ],
+            activities: {
+              sequencing: [
+                'ჭიანჭველა წყაროში ჩავარდა.',
+                'მტრედმა წყალში ფოთოლი ჩააგდო და ჭიანჭველა გადაარჩინა.',
+                'მონადირემ მტრედს დაუმიზნა.',
+                'ჭიანჭველამ მონადირეს უკბინა და მტრედი გადაარჩინა.'
+              ],
+              trueFalse: [
+                { statement: 'მტრედმა ჭიანჭველას ტოტი ჩაუგდო წყალში.', isTrue: false, hint: 'მტრედმა ხიდან ფოთოლი მოწყვიტა!' },
+                { statement: 'ჭიანჭველამ მტრედი მონადირისგან იხსნა.', isTrue: true, hint: 'დიახ, პატარა ჭიანჭველამ დიდი სიკეთე გააკეთა!' }
+              ],
+              emotion: {
+                question: 'რას გვასწავლის იაკობ გოგებაშვილის ეს მოთხრობა?',
+                options: [
+                  { text: 'რომ პატარასაც შეუძლია დიდის დახმარება და სიკეთეს ყოველთვის სიკეთე მოსდევს', correct: true },
+                  { text: 'რომ წყაროსთან ახლოს მისვლა არ შეიძლება', correct: false, hint: 'მთავარი აზრი მეგობრობა და სიკეთის დაბრუნებაა.' }
+                ]
+              },
+              creativePrompt: 'გაიხსენე შემთხვევა, როცა ვინმეს დაეხმარე ან შენ დაგეხმარნენ:'
+            }
+          },
+          {
+            id: 'strength-in-unity',
+            title: 'ძალა ერთობაშია (სულხან-საბა ორბელიანი)',
+            location: 'ბრძენი მოხუცის ეზო',
+            difficulty: 'მარტივი',
+            ageGroup: '7–9 წელი',
+            duration: '6 წთ',
+            coverIcon: '🌾',
+            prediction: {
+              sceneDesc: 'მოხუცი მამა თავის შვილებს მაგიდაზე დადებულ ისრების კონას უჩვენებს.',
+              question: 'შენი აზრით, რას ასწავლის მამა შვილებს ამ ისრებით?',
+              options: [
+                'რომ ერთად შეკრული ძმები დაუმარცხებლები არიან, ცალ-ცალკე კი — სუსტები',
+                'რომ ისრების შეგროვება ყველაზე საინტერესო ჰობია',
+                'რომ ტყეში სანადიროდ უნდა წავიდნენ'
+              ],
+              feedback: 'სულხან-საბა ორბელიანის უკვდავი იგავის აზრს მალე ამოვიცნობთ!'
+            },
+            vocabulary: {
+              'კონა': 'ერთად შეკრული ჯოხების, ისრების ან ყვავილების შეკვრა.',
+              'ერთობა': 'ერთმანეთის გვერდში დგომა, თანხმობა და მეგობრობა.',
+              'იგავი': 'მოკლე, ჭკუის სასწავლებელი მოთხრობა.'
+            },
+            part1: [
+              'იყო ერთი ბრძენი მოხუცი, რომელსაც რამდენიმე ვაჟი ჰყავდა. ძმები ხშირად კამათობდნენ და ერთმანეთს არ უჯერებდნენ.',
+              'ერთ დღეს მამამ შვილებს დაუძახა, მოატანინა ისრების შეკრული [[კონა]] და უთხრა: — აბა, სცადეთ და ეს შეკვრა ერთიანად გადატეხეთ!',
+              'ძმებმა ბევრი ეცადნენ, მთელი ძალით მოზიდეს, მაგრამ შეკრულ ისრებს ვერაფერი დააკლეს.'
+            ],
+            midPause: {
+              question: 'შენი აზრით, რას გააკეთებს მამა ამის შემდეგ?',
+              options: [
+                'კონას გახსნის და შვილებს თითო-თითო ისრის გადატეხვას სთხოვს',
+                'ისრებს ფანჯრიდან გადაყრის',
+                'შვილებს ახალ შეკვრას მოატანინებს'
+              ]
+            },
+            part2: [
+              'მაშინ მამამ კონა გახსნა, თითო ისარი ამოიღო და შვილებს მისცა. ძმებმა ცალ-ცალკე ისრები წამში, ძალიან ადვილად გადატეხეს.',
+              'მოხუცმა გაიღიმა და უთხრა: — შვილებო, ასევე ხართ თქვენც! თუ [[ერთობა]] გექნებათ, ვერავინ მოგერევათ, ხოლო თუ დაიშლებით, ადვილად დამარცხდებით.',
+              'იმ დღიდან ძმებმა სამუდამოდ დაიმახსოვრეს ეს ბრძნული [[იგავი]] და სულ ერთმანეთს ეხმარებოდნენ.'
+            ],
+            activities: {
+              sequencing: [
+                'მამამ შვილებს შეკრული ისრების კონის გადატეხა სთხოვა.',
+                'ძმებმა ერთად შეკრული ისრები ვერ გადატეხეს.',
+                'მამამ კონა გახსნა და თითო ისარი მისცა შვილებს.',
+                'ძმებმა ცალ-ცალკე ისრები ადვილად გადატეხეს.'
+              ],
+              trueFalse: [
+                { statement: 'ძმებმა შეკრული ისრების კონა პირველივე ცდაზე გადატეხეს.', isTrue: false, hint: 'შეკრულ კონას ძმებმა ვერაფერი დააკლეს!' },
+                { statement: 'ცალ-ცალკე ისრების გადატეხა ძალიან ადვილი აღმოჩნდა.', isTrue: true, hint: 'დიახ, თითო ისარი წამში გადატყდა.' }
+              ],
+              emotion: {
+                question: 'რას მიხვდნენ ძმები მამის მაგალითის შემდეგ?',
+                options: [
+                  { text: 'რომ მეგობრობა და ერთად დგომა ადამიანებს აძლიერებს', correct: true },
+                  { text: 'რომ ისრების გაკეთება ძნელია', correct: false, hint: 'მამამ ისრები ერთიანობის საჩვენებლად გამოიყენა.' }
+                ]
+              },
+              creativePrompt: 'მოიყვანე მაგალითი შენი კლასიდან ან ოჯახიდან: როდის დაგეხმარათ ერთობა და გუნდური მუშაობა?'
+            }
+          }
+        ]
+      },
+      {
+        id: 'inanishvili-world',
+        number: 'IV',
+        title: 'რევაზ ინანიშვილის თბილი ამბები',
+        subtitle: 'სოფლის პატარა სასწაულები, მეგობრობა და მზრუნველობა',
+        icon: '🐿️',
+        gradient: 'from-purple-600 via-fuchsia-600 to-pink-600',
+        cardBg: 'bg-purple-50 border-purple-200',
+        badgeName: 'კეთილი მეზღაპრე',
+        badgeIcon: '✨',
+        missionHint: 'შეამჩნიე პატარა სიკეთეები ყოველდღიურ ცხოვრებაში',
+        stories: [
+          {
+            id: 'inanishvili-bird',
+            title: 'ბეღურა ზამთარში (რ. ინანიშვილის მოტივებზე)',
+            location: 'თოვლიანი ფანჯრის რაფა',
+            difficulty: 'მარტივი',
+            ageGroup: '6–9 წელი',
+            duration: '6 წთ',
+            coverIcon: '🐦',
+            prediction: {
+              sceneDesc: 'თოვლიან დილას პატარა ნინო ფანჯრიდან ხედავს მობუზულ ბეღურას, რომელიც საკვებს ეძებს.',
+              question: 'შენი აზრით, რას გააკეთებს ნინო?',
+              options: [
+                'ფანჯრის რაფაზე პურის ნამცეცებსა და მარცვლებს დაუყრის',
+                'ფანჯარას ფარდას ჩამოაფარებს',
+                'ბეღურას დააფრთხობს'
+              ],
+              feedback: 'რევაზ ინანიშვილის მოთხრობები სწორედ ასეთ სითბოს გვასწავლის!'
+            },
+            vocabulary: {
+              'მზრუნველობა': 'სუსტისა და დახმარების მთხოვნელის მოვლა და ყურადღება.',
+              'სუსხი': 'ცივი, ყინვიანი ზამთრის ჰაერი.'
+            },
+            part1: [
+              'გარეთ დიდი თოვლი მოვიდა და ზამთრის [[სუსხი]] დაიჭირა. ფანჯრის რაფაზე პატარა, მობუზული ბეღურა დაჯდა და მინაზე ნისკარტით დააკაკუნა.',
+              'პატარა ანამ ფრთხილად გამოაღო სარკმელი, რაფაზე პურის ნამცეცები და მზესუმზირას მარცვლები დაყარა.'
+            ],
+            midPause: {
+              question: 'შენი აზრით, რა მოხდება მეორე დილით?',
+              options: [
+                'ბეღურა თავის მეგობარ ჩიტებსაც მოიყვანს და მხიარულად აჭიკჭიკდებიან',
+                'ბეღურა აღარასოდეს მოფრინდება',
+                'თოვლი შოკოლადად გადაიქცევა'
+              ]
+            },
+            part2: [
+              'მეორე დილით ანას ფანჯარასთან უკვე სამი მხიარული ბეღურა დახვდა! ისინი მადლობის ნიშნად მხიარულად ჭიკჭიკებდნენ.',
+              'ანა მიხვდა, რომ პატარა [[მზრუნველობა]]-საც კი შეუძლია ზამთრის ცივი დღე გაათბოს!'
+            ],
+            activities: {
+              sequencing: [
+                'თოვლიან დილას მობუზული ბეღურა ფანჯრის რაფაზე დაჯდა.',
+                'ანამ სარკმელი გამოაღო და ჩიტს ნამცეცები დაუყარა.',
+                'მეორე დილით ბეღურამ მეგობრებიც მოიყვანა.'
+              ],
+              trueFalse: [
+                { statement: 'ზამთარში ჩიტებს საკვების პოვნა უჭირთ.', isTrue: true, hint: 'დიახ, თოვლის დროს მათ ადამიანების დახმარება სჭირდებათ!' },
+                { statement: 'ანამ ბეღურას ყურადღება არ მიაქცია.', isTrue: false, hint: 'ანამ მას პურის ნამცეცები და მარცვლები დაუყარა.' }
+              ],
+              emotion: {
+                question: 'რატომ აჭიკჭიკდნენ ბეღურები მხიარულად მეორე დილით?',
+                options: [
+                  { text: 'რადგან ანას ზრუნვამ და საკვებმა ისინი სიცივისგან იხსნა', correct: true },
+                  { text: 'რადგან ზაფხული დადგა', correct: false, hint: 'ისევ ზამთარი იყო, უბრალოდ ანა დაეხმარა მათ!' }
+                ]
+              },
+              creativePrompt: 'კიდევ რით შეგვიძლია დავეხმაროთ ფრინველებსა და ცხოველებს ზამთარში?'
+            }
+          }
+        ]
+      },
+      {
+        id: 'adventure',
+        number: 'V',
+        title: 'თავგადასავლების კუნძული',
+        subtitle: 'საიდუმლო რუკები, უდაბნოს ოაზისები და აღმოჩენები',
+        icon: '🏴‍☠️',
+        gradient: 'from-orange-500 via-amber-500 to-yellow-600',
+        cardBg: 'bg-amber-50 border-amber-200',
+        badgeName: 'დიდი მკვლევარი',
+        badgeIcon: '🧭',
+        missionHint: 'იპოვე ტექსტში დამალული მინიშნებები',
+        stories: [
+          {
+            id: 'old-compass',
+            title: 'ძველი კომპასის საიდუმლო',
+            location: 'კაპიტნის ყურე',
+            difficulty: 'მარტივი',
+            ageGroup: '6–8 წელი',
+            duration: '6 წთ',
+            coverIcon: '🧭',
+            prediction: {
+              sceneDesc: 'და-ძმა ელენე და გიორგი ზღვის სანაპიროზე ძველ სპილენძის კომპასს პოულობენ, რომლის ისარიც ჩრდილოეთის ნაცვლად შუქურისკენ უთითებს.',
+              question: 'შენი აზრით, სად მიიყვანს მათ ეს კომპასი?',
+              options: [
+                'ძველი შუქურის საიდუმლო ოთახში, სადაც მეზღვაურების დღიური ინახება',
+                'ქალაქის მთავარ ავტობუსის გაჩერებაზე',
+                'საყინულეში'
+              ],
+              feedback: 'საინტერესოა! მოდი, გავყვეთ კომპასის ისარს.'
+            },
+            vocabulary: {
+              'კომპასი': 'ხელსაწყო, რომელიც მოგზაურებს ჰორიზონტის მხარეების გარკვევაში ეხმარება.',
+              'შუქურა': 'მაღალი კოშკი ზღვის ნაპირზე, რომელიც ღამით გემებს გზას უნათებს.'
+            },
+            part1: [
+              'ზაფხულის არდადეგებზე ელენემ და გიორგიმ ზღვის სანაპიროზე ქვიშაში ჩაფლული ძველი [[კომპასი]] იპოვეს.',
+              'უცნაური ის იყო, რომ კომპასის ისარი სულ ერთი მიმართულებით — ძველი [[შუქურა]]-სკენ ტრიალებდა.',
+              'ბავშვებმა გადაწყვიტეს, ისარს გაჰყოლოდნენ და ენახათ, რას მალავდა შუქურა.'
+            ],
+            midPause: {
+              question: 'შენი აზრით, რას აღმოაჩენენ ბავშვები შუქურაში?',
+              options: [
+                'კაპიტნის ძველ დურბინდსა და ვარსკვლავების რუკას',
+                'მხოლოდ ცარიელ ყუთებს',
+                'უზარმაზარ დინოზავრს'
+              ]
+            },
+            part2: [
+              'შუქურის კიბეზე ასვლისას მათ კედელში პატარა ნიშა იპოვეს. იქ იდო ტყავისყდიანი რვეული და სპილენძის დურბინდი.',
+              'რვეულში ეწერა: „ამ დურბინდით ღამით ყველაზე კაშკაშა თანავარსკვლავედებს დაინახავ“. იმ საღამოს ელენემ და გიორგიმ პირველად დაათვალიერეს ვარსკვლავებით მოჭედილი ცა.'
+            ],
+            activities: {
+              sequencing: [
+                'ელენემ და გიორგიმ ქვიშაში ძველი კომპასი იპოვეს.',
+                'კომპასის ისარმა ძველი შუქურისკენ მიუთითა.',
+                'ბავშვებმა შუქურაში დურბინდი და რვეული აღმოაჩინეს.'
+              ],
+              trueFalse: [
+                { statement: 'კომპასი ბავშვებმა ტყეში იპოვეს.', isTrue: false, hint: 'სად იპოვეს კომპასი? ნახე პირველი წინადადება!' },
+                { statement: 'შუქურაში სპილენძის დურბინდი ინახებოდა.', isTrue: true, hint: 'დიახ, დურბინდი და ტყავისყდიანი რვეული!' }
+              ],
+              emotion: {
+                question: 'რა გრძნობა დაეუფლათ ბავშვებს აღმოჩენის შემდეგ?',
+                options: [
+                  { text: 'აღფრთოვანება და სიამაყე, რომ საიდუმლო ამოხსნეს', correct: true },
+                  { text: 'მოწყენილობა, რადგან არაფერი იყო საინტერესო', correct: false, hint: 'მათ ნამდვილი საზღვაო დურბინდი იპოვეს!' }
+                ]
+              },
+              creativePrompt: 'შენ რომ ეს დურბინდი გქონოდა, რას დაათვალიერებდი პირველ რიგში?'
+            }
+          }
+        ]
+      },
+      {
+        id: 'space',
+        number: 'VI',
+        title: 'კოსმოსისა და ოკეანის საიდუმლოებები',
+        subtitle: 'შემეცნებითი ამბები დელფინებსა და ვარსკვლავებზე',
+        icon: '🚀',
+        gradient: 'from-indigo-600 via-violet-600 to-purple-800',
+        cardBg: 'bg-indigo-50 border-indigo-200',
+        badgeName: 'სამყაროს კაპიტანი',
+        badgeIcon: '🛸',
+        missionHint: 'აღმოაჩინე საოცარი ფაქტები ბუნებასა და კოსმოსზე',
+        stories: [
+          {
+            id: 'dolphin-language',
+            title: 'დელფინების ენა',
+            location: 'მარჯნის რიფი',
+            difficulty: 'საშუალო',
+            ageGroup: '8–10 წელი',
+            duration: '7 წთ',
+            coverIcon: '🐬',
+            prediction: {
+              sceneDesc: 'ლურჯ ოკეანეში დელფინების ოჯახი ერთმანეთს სტვენითა და წკაპუნით ელაპარაკება.',
+              question: 'შენი აზრით, რას გავიგებთ ამ შემეცნებითი ტექსტიდან?',
+              options: [
+                'როგორ ურთიერთობენ დელფინები წყალქვეშ და როგორ ეხმარებიან ერთმანეთს',
+                'როგორ დადიან დელფინები მატარებლით',
+                'რომ დელფინები მცენარეები არიან'
+              ],
+              feedback: 'მართალია! ოკეანის ყველაზე ჭკვიან ბინადრებს გავიცნობთ.'
+            },
+            vocabulary: {
+              'ექოლოკაცია': 'ბგერების გაგზავნისა და არეკვლის გზით საგნების პოვნის უნარი წყალში.',
+              'ძუძუმწოვარი': 'ცხოველი, რომელიც ნაშიერს რძით კვებავს და ჰაერით სუნთქავს.'
+            },
+            part1: [
+              'იცოდი, რომ დელფინი თევზი კი არა, ზღვის [[ძუძუმწოვარი]]-ა? მას სუნთქვისთვის წყლის ზედაპირზე ამოსვლა სჭირდება.',
+              'დელფინები ერთმანეთს განსაკუთრებული სტვენითა და წკაპუნით ელაპარაკებიან. ყოველ დელფინს საკუთარი „სახელი“ — უნიკალური სტვენა აქვს!'
+            ],
+            midPause: {
+              question: 'შენი აზრით, როგორ პოულობენ დელფინები გზას ბნელ წყალში?',
+              options: [
+                'სპეციალური ბგერითი ტალღებით (ექოლოკაციით)',
+                'ფანრით',
+                'საგზაო ნიშნებით'
+              ]
+            },
+            part2: [
+              'ბნელ ან მღვრიე წყალში დელფინები [[ექოლოკაცია]]-ს იყენებენ: ისინი უშვებენ ბგერას, რომელიც საგანს ეჯახება და უკან ბრუნდება.',
+              'გარდა ამისა, დელფინები ძალიან მეგობრულები არიან და ხშირად ეხმარებიან დაშავებულ თანამოძმეებს წყლის ზედაპირზე ამოსვლაში.'
+            ],
+            activities: {
+              sequencing: [
+                'დელფინი წყლის ზედაპირზე ამოდის ჰაერის ჩასასუნთქად.',
+                'იგი სპეციალურ ბგერას უშვებს წყალში.',
+                'ბგერა საგანს ეჯახება და დელფინს გზას აჩვენებს.'
+              ],
+              trueFalse: [
+                { statement: 'დელფინი ჩვეულებრივი თევზია.', isTrue: false, hint: 'ტექსტის პირველ წინადადებაში წერია, რომ დელფინი ძუძუმწოვარია!' },
+                { statement: 'ყოველ დელფინს საკუთარი უნიკალური სტვენა აქვს.', isTrue: true, hint: 'დიახ, ეს მათი სახელივითაა!' }
+              ],
+              emotion: {
+                question: 'როგორები არიან დელფინები ერთმანეთის მიმართ?',
+                options: [
+                  { text: 'მზრუნველები და მეგობრულები — ისინი გასაჭირში მყოფ დელფინს ეხმარებიან', correct: true },
+                  { text: 'მარტოხელები — არავისთან ურთიერთობენ', correct: false, hint: 'დელფინები ჯგუფებად ცხოვრობენ და ერთმანეთს უვლიან.' }
+                ]
+              },
+              creativePrompt: 'რომელი ფაქტი მოგეწონა დელფინების შესახებ ყველაზე მეტად და რატომ?'
+            }
+          }
+        ]
+      }
+    ];
+
+    // =========================================================================
+    // 2. STATE MANAGEMENT (localStorage persistence + Adventure Map Position)
+    // =========================================================================
+
+    const STORAGE_KEY = 'motkhrobebis_ruka_state_v3';
+
+    const DEFAULT_STATE = {
+      studentName: 'პატარა მკვლევარი',
+      avatarId: 'fox',
+      stars: 0,
+      mapPosition: 0, // 0..5 index in ADVENTURE_STOPS
+      playedZoneGames: [], // array of stop step numbers
+      completedStories: [],
+      earnedBadges: [],
+      savedVocabulary: [],
+      journalEntries: [],
+      customStoriesByIsland: {},
+      skillMetrics: {
+        comprehension: 0,
+        sequencing: 0,
+        emotions: 0,
+        creativity: 0
+      },
+      readerSettings: {
+        fontSize: 'text-lg',
+        lineHeight: 'leading-relaxed',
+        theme: 'warm'
+      },
+      teacherAssignments: [
+        { id: 'assign-1', title: 'ია (ვაჟა-ფშაველა)', targetClass: 'I–II კლასი', status: 'აქტიური' },
+        { id: 'assign-2', title: 'მზე და კეთილი სიტყვა (ნ. დუმბაძე)', targetClass: 'II–III კლასი', status: 'აქტიური' },
+        { id: 'assign-3', title: 'ჭიანჭველა და მტრედი (ი. გოგებაშვილი)', targetClass: 'I–II კლასი', status: 'აქტიური' }
+      ],
+      classStudents: [
+        { name: 'ანა კ.', storiesRead: 5, stars: 15, topSkill: 'ემოციების ამოცნობა', focusArea: 'შემოქმედებითი წერა' },
+        { name: 'გიორგი მ.', storiesRead: 4, stars: 12, topSkill: 'თანმიმდევრობა', focusArea: 'ტექსტის დეტალები' },
+        { name: 'ნინო ბ.', storiesRead: 6, stars: 18, topSkill: 'ტექსტის გაგება', focusArea: '—' }
+      ]
+    };
+
+    let appState = loadState();
+    let currentView = 'map'; // 'map' | 'journey' | 'island' | 'story' | 'passport' | 'teacher'
+    let activeIslandId = null;
+    let activeStoryId = null;
+    let storyStep = 'prediction';
+    let midPauseAnswered = false;
+    let currentVocabItem = null;
+    let justJumpedOnMap = false;
+
+    // Activity Interactive State
+    let seqSelectedOrder = [];
+    let tfAnswers = {};
+    let emotionSolved = false;
+    let creativeText = '';
+
+    // Speech Synthesis State
+    let isSpeaking = false;
+    let speechInterval = null;
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return JSON.parse(JSON.stringify(DEFAULT_STATE));
+        const parsed = JSON.parse(raw);
+        return {
+          ...JSON.parse(JSON.stringify(DEFAULT_STATE)),
+          ...parsed,
+          customStoriesByIsland: parsed.customStoriesByIsland || {},
+          playedZoneGames: parsed.playedZoneGames || []
+        };
+      } catch (e) {
+        return JSON.parse(JSON.stringify(DEFAULT_STATE));
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+        updateHeaderUI();
+      } catch (e) {
+        console.warn('Storage save skipped');
+      }
+    }
+
+    function getIslandStories(island) {
+      const custom = (appState.customStoriesByIsland && appState.customStoriesByIsland[island.id]) || [];
+      return [...island.stories, ...custom];
+    }
+
+    function getCurrentLevel() {
+      let current = READER_LEVELS[0];
+      for (const lvl of READER_LEVELS) {
+        if (appState.stars >= lvl.minStars) {
+          current = lvl;
+        }
+      }
+      return current;
+    }
+
+    function getAvatarObj() {
+      return AVATARS.find(a => a.id === appState.avatarId) || AVATARS[1];
+    }
+
+    function getCurrentStop() {
+      const idx = Math.min(appState.mapPosition || 0, ADVENTURE_STOPS.length - 1);
+      return ADVENTURE_STOPS[idx];
+    }
+
+    function updateHeaderUI() {
+      const badge = document.getElementById('nav-stars-badge');
+      const avatarEl = document.getElementById('header-avatar');
+      const nameEl = document.getElementById('header-student-name');
+      const levelEl = document.getElementById('header-level-name');
+
+      if (badge) badge.textContent = `${appState.stars} ⭐`;
+      if (avatarEl) avatarEl.textContent = getAvatarObj().icon;
+      if (nameEl) nameEl.textContent = appState.studentName;
+      if (levelEl) levelEl.textContent = getCurrentLevel().title;
+
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        btn.classList.remove('bg-indigo-600', 'text-white', 'shadow');
+        btn.classList.add('text-slate-700', 'hover:bg-white');
+      });
+
+      const activeBtnId =
+        currentView === 'journey' ? 'nav-journey' :
+        currentView === 'passport' ? 'nav-passport' :
+        currentView === 'teacher' ? 'nav-teacher' : 'nav-map';
+      const activeBtn = document.getElementById(activeBtnId);
+      if (activeBtn) {
+        activeBtn.classList.add('bg-indigo-600', 'text-white', 'shadow');
+        activeBtn.classList.remove('text-slate-700', 'hover:bg-white');
+      }
+    }
+
+    function showToast(message, icon = '🌟') {
+      const box = document.getElementById('toast-box');
+      document.getElementById('toast-icon').textContent = icon;
+      document.getElementById('toast-message').textContent = message;
+      box.classList.remove('hidden');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => {
+        box.classList.add('hidden');
+      }, 3800);
+    }
+
+    // =========================================================================
+    // 3. NAVIGATION & VIEW ROUTER
+    // =========================================================================
+
+    function navigateTo(view, islandId = null, storyId = null) {
+      stopReadingAudio();
+      currentView = view;
+      if (islandId) activeIslandId = islandId;
+      if (storyId) {
+        activeStoryId = storyId;
+        storyStep = 'prediction';
+        midPauseAnswered = false;
+        seqSelectedOrder = [];
+        tfAnswers = {};
+        emotionSolved = false;
+        creativeText = '';
+      }
+      updateHeaderUI();
+      render();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function render() {
+      const container = document.getElementById('app-container');
+      if (currentView === 'map') {
+        container.innerHTML = renderMapView();
+      } else if (currentView === 'journey') {
+        container.innerHTML = renderAdventureJourneyView();
+      } else if (currentView === 'island') {
+        container.innerHTML = renderIslandView();
+      } else if (currentView === 'story') {
+        container.innerHTML = renderStoryView();
+      } else if (currentView === 'passport') {
+        container.innerHTML = renderPassportView();
+      } else if (currentView === 'teacher') {
+        container.innerHTML = renderTeacherView();
+      }
+    }
+
+    // =========================================================================
+    // 4. VIEW 1: MAIN INTERACTIVE MAP (6 WORLDS + MINI ADVENTURE STRIP)
+    // =========================================================================
+
+    function renderMapView() {
+      const totalStories = ISLANDS.reduce((acc, isl) => acc + getIslandStories(isl).length, 0);
+      const completedCount = appState.completedStories.length;
+      const level = getCurrentLevel();
+      const currentStop = getCurrentStop();
+      const avatar = getAvatarObj();
+
+      // Compact visual path preview on the main screen
+      const miniPathHtml = ADVENTURE_STOPS.map((st, idx) => {
+        const isCurrent = idx === appState.mapPosition;
+        const isPassed = idx < appState.mapPosition;
+        return `
+          <div class="flex flex-col items-center text-center min-w-[92px]">
+            <div class="w-12 h-12 rounded-2xl flex items-center justify-center text-2xl border-2 transition-all ${
+              isCurrent
+                ? 'bg-amber-400 border-amber-600 scale-110 shadow-lg ring-4 ring-amber-200'
+                : isPassed
+                ? 'bg-emerald-100 border-emerald-400'
+                : 'bg-white/80 border-slate-200 opacity-75'
+            }">
+              ${isCurrent ? avatar.icon : st.icon}
+            </div>
+            <span class="text-[11px] font-extrabold mt-1.5 leading-tight ${isCurrent ? 'text-indigo-800' : 'text-slate-600'}">
+              ${st.zone}
+            </span>
+          </div>
+        `;
+      }).join('<div class="h-1 flex-1 min-w-[16px] bg-amber-300 rounded-full mt-6"></div>');
+
+      const islandsHtml = ISLANDS.map((isl, idx) => {
+        const stories = getIslandStories(isl);
+        const islCompleted = stories.filter(s => appState.completedStories.includes(s.id)).length;
+        const allDone = islCompleted === stories.length && stories.length > 0;
+        const floatClass = idx % 2 === 0 ? 'float-slow' : 'float-delayed';
+
+        return `
+          <div onclick="navigateTo('island', '${isl.id}')"
+               class="group relative cursor-pointer rounded-3xl bg-white/95 border-2 ${allDone ? 'border-amber-400 ring-4 ring-amber-200/60' : 'border-white'} shadow-lg hover:shadow-2xl hover:-translate-y-1.5 transition-all duration-300 overflow-hidden flex flex-col justify-between">
+            
+            <div class="bg-gradient-to-br ${isl.gradient} p-5 sm:p-6 text-white relative overflow-hidden">
+              <div class="absolute -right-4 -bottom-4 text-7xl opacity-20 group-hover:scale-110 transition-transform">
+                ${isl.icon}
+              </div>
+              <div class="flex items-center justify-between gap-2 mb-3">
+                <span class="px-3 py-1 rounded-full bg-white/25 backdrop-blur-sm text-xs font-extrabold tracking-wide">
+                  სამყარო ${isl.number}
+                </span>
+                <span class="px-3 py-1 rounded-full bg-black/20 text-xs font-bold">
+                  ${islCompleted} / ${stories.length} მოთხრობა
+                </span>
+              </div>
+
+              <div class="flex items-center gap-3.5">
+                <div class="${floatClass} w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-white/25 backdrop-blur-md flex items-center justify-center text-3xl sm:text-4xl shadow-inner">
+                  ${isl.icon}
+                </div>
+                <div>
+                  <h3 class="text-lg sm:text-xl font-extrabold leading-snug">${isl.title}</h3>
+                  <p class="text-xs sm:text-sm text-white/90 font-medium">${isl.subtitle}</p>
+                </div>
+              </div>
+            </div>
+
+            <div class="p-4 sm:p-5 flex-1 flex flex-col justify-between gap-4">
+              <div class="bg-slate-50 rounded-2xl p-3 border border-slate-100">
+                <div class="text-[11px] font-bold uppercase tracking-wider text-indigo-600 mb-0.5">🎯 კუნძულის მისია</div>
+                <p class="text-xs sm:text-sm font-semibold text-slate-700">${isl.missionHint}</p>
+              </div>
+
+              <div class="flex items-center justify-between">
+                <div class="flex items-center gap-1.5 text-xs font-bold text-slate-500">
+                  <span>${isl.badgeIcon}</span>
+                  <span>ჯილდო: ${isl.badgeName}</span>
+                </div>
+                <span class="px-4 py-2 rounded-xl bg-indigo-50 text-indigo-700 group-hover:bg-indigo-600 group-hover:text-white text-xs sm:text-sm font-extrabold transition-colors">
+                  აღმოაჩინე →
+                </span>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      return `
+        <div class="space-y-6 sm:space-y-8 pop-in">
+          <!-- Hero Welcome Banner -->
+          <section class="rounded-3xl bg-white/90 backdrop-blur-md border-2 border-indigo-100 p-5 sm:p-8 shadow-xl relative overflow-hidden">
+            <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+              <div class="space-y-2.5 max-w-2xl">
+                <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-amber-100 text-amber-900 text-xs font-extrabold">
+                  <span>✨</span>
+                  <span>ქართველი მწერლები და სათავგადასავლო მოგზაურობა!</span>
+                </div>
+                <h2 class="text-2xl sm:text-3xl lg:text-4xl font-extrabold text-slate-800 leading-tight">
+                  გამარჯობა, <span class="text-indigo-600">${appState.studentName}</span>! ${avatar.icon}
+                </h2>
+                <p class="text-sm sm:text-base text-slate-600 leading-relaxed">
+                  წაიკითხე <strong>ვაჟა-ფშაველას, ნოდარ დუმბაძის, იაკობ გოგებაშვილისა</strong> და <strong>რევაზ ინანიშვილის</strong> მოთხრობები. ყოველი დასრულებული მოთხრობის შემდეგ შენი გმირი რუკაზე წინ გადახტება — ტყიდან უდაბნომდე და მწვერვალებამდე!
+                </p>
+              </div>
+
+              <!-- Progress Summary Box -->
+              <div class="bg-gradient-to-br from-indigo-50 via-purple-50 to-amber-50 border-2 border-indigo-100 rounded-3xl p-4 sm:p-5 min-w-[270px] shadow-inner">
+                <div class="flex items-center justify-between mb-2">
+                  <span class="text-xs font-bold text-slate-500">შენი წოდება</span>
+                  <span class="px-2.5 py-0.5 rounded-full text-xs font-extrabold ${level.color}">
+                    ${level.icon} ${level.title}
+                  </span>
+                </div>
+                <div class="flex items-baseline justify-between mb-1.5">
+                  <span class="text-sm font-bold text-slate-700">აღმოჩენილი მოთხრობები</span>
+                  <span class="text-lg font-extrabold text-indigo-700">${completedCount} / ${totalStories}</span>
+                </div>
+                <div class="w-full h-3 bg-white rounded-full overflow-hidden border border-indigo-100">
+                  <div class="h-full bg-gradient-to-r from-amber-400 via-orange-500 to-rose-500 rounded-full transition-all duration-500"
+                       style="width: ${Math.round((completedCount / totalStories) * 100)}%"></div>
+                </div>
+                <div class="mt-3 flex justify-between items-center text-xs font-bold text-slate-600">
+                  <span>⭐ ვარსკვლავები: ${appState.stars}</span>
+                  <button onclick="navigateTo('journey')" class="text-indigo-600 hover:underline">ბილიკის ნახვა →</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Interactive Adventure Trail Mini-Bar -->
+            <div class="mt-6 pt-5 border-t border-indigo-100">
+              <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                <div class="flex items-center gap-2">
+                  <span class="text-lg">🏕️</span>
+                  <span class="text-xs sm:text-sm font-extrabold text-slate-800">
+                    შენი ადგილმდებარეობა რუკაზე: <span class="text-indigo-600">${currentStop.zone}</span>
+                  </span>
+                </div>
+                <button onclick="navigateTo('journey')" class="px-3.5 py-1.5 rounded-xl bg-amber-400 hover:bg-amber-500 text-amber-950 text-xs font-extrabold shadow-sm transition">
+                  🎮 გახსენი ბილიკი და ითამაშე →
+                </button>
+              </div>
+              <div class="flex items-start justify-between overflow-x-auto pb-2 gap-1">
+                ${miniPathHtml}
+              </div>
+            </div>
+          </section>
+
+          <!-- 6 Worlds Grid -->
+          <section>
+            <div class="flex items-center justify-between mb-4 px-1">
+              <h3 class="text-lg sm:text-xl font-extrabold text-slate-800 flex items-center gap-2">
+                <span>🗺️</span>
+                <span>აირჩიე მწერლის სამყარო მოგზაურობისთვის</span>
+              </h3>
+              <span class="text-xs sm:text-sm font-semibold text-slate-500 hidden sm:inline">ყველა კუნძული ღიაა</span>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6">
+              ${islandsHtml}
+            </div>
+          </section>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 4B. VIEW: DEDICATED ADVENTURE JOURNEY MAP & ZONE MINI-GAME
+    // =========================================================================
+
+    function renderAdventureJourneyView() {
+      const avatar = getAvatarObj();
+      const currentPos = Math.min(appState.mapPosition || 0, ADVENTURE_STOPS.length - 1);
+      const currentStop = ADVENTURE_STOPS[currentPos];
+      const isZoneGameDone = appState.playedZoneGames.includes(currentStop.step);
+
+      const stopsNodesHtml = ADVENTURE_STOPS.map((st, idx) => {
+        const isCurrent = idx === currentPos;
+        const isUnlocked = idx <= currentPos;
+        return `
+          <div class="relative flex flex-col items-center text-center p-4 rounded-3xl border-2 transition-all ${
+            isCurrent
+              ? `bg-gradient-to-br ${st.bg} scale-[1.03] shadow-xl ring-4 ring-amber-300/60`
+              : isUnlocked
+              ? 'bg-white border-emerald-300 shadow-md'
+              : 'bg-slate-100/80 border-slate-200 opacity-65'
+          }">
+            <div class="text-xs font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full mb-2 ${
+              isCurrent ? 'bg-slate-900 text-amber-300' : isUnlocked ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-200 text-slate-500'
+            }">
+              ნაბიჯი ${idx + 1} • ${st.biome}
+            </div>
+
+            <div class="relative w-20 h-20 rounded-3xl bg-white/90 shadow-inner flex items-center justify-center text-5xl mb-2">
+              ${st.icon}
+              ${isCurrent ? `
+                <div class="absolute -top-3 -right-3 w-11 h-11 rounded-full bg-indigo-600 text-white border-2 border-white flex items-center justify-center text-2xl shadow-lg ${justJumpedOnMap ? 'avatar-hop' : 'float-slow'}" title="შენ აქ ხარ!">
+                  ${avatar.icon}
+                </div>
+              ` : ''}
+            </div>
+
+            <h4 class="text-sm sm:text-base font-extrabold text-slate-800">${st.zone}</h4>
+            <p class="text-xs text-slate-600 mt-1 line-clamp-2">${st.desc}</p>
+
+            <div class="mt-3 text-xs font-extrabold">
+              ${isCurrent
+                ? '<span class="text-indigo-700">📍 შენ ახლა აქ ხარ!</span>'
+                : isUnlocked
+                ? '<span class="text-emerald-700">✅ გავლილია</span>'
+                : '<span class="text-slate-400">🔒 წაიკითხე მოთხრობა გასახსნელად</span>'}
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      // Mini-game UI for current stop
+      let miniGameHtml = '';
+      const mg = currentStop.miniGame;
+      if (mg.type === 'riddle') {
+        const optsHtml = mg.options.map((opt, idx) => `
+          <button onclick="playZoneRiddle(${idx})"
+                  class="w-full text-left p-3.5 rounded-2xl border-2 font-bold text-sm sm:text-base transition flex items-center gap-3 ${
+                    isZoneGameDone && idx === mg.correctIdx
+                      ? 'bg-emerald-100 border-emerald-500 text-emerald-900'
+                      : 'bg-white border-amber-200 hover:border-indigo-500 text-slate-800'
+                  }">
+            <span class="w-8 h-8 rounded-xl bg-amber-100 text-amber-900 flex items-center justify-center font-extrabold text-xs shrink-0">${idx + 1}</span>
+            <span>${opt}</span>
+          </button>
+        `).join('');
+
+        miniGameHtml = `
+          <div class="space-y-3">
+            <p class="text-base font-extrabold text-slate-800">🤔 ${mg.question}</p>
+            <div class="space-y-2">${optsHtml}</div>
+          </div>
+        `;
+      } else {
+        const cardsHtml = mg.cards.map((c, idx) => `
+          <button onclick="playZoneSearchCard(${idx})"
+                  class="p-5 rounded-3xl border-2 text-center transition flex flex-col items-center gap-2 ${
+                    isZoneGameDone && c.found
+                      ? 'bg-emerald-100 border-emerald-500 scale-105 shadow-md'
+                      : 'bg-white border-amber-200 hover:border-indigo-500 hover:-translate-y-1 shadow-sm'
+                  }">
+            <span class="text-5xl">${c.icon}</span>
+            <span class="text-sm font-extrabold text-slate-800">${c.label}</span>
+          </button>
+        `).join('');
+
+        miniGameHtml = `
+          <div class="space-y-4">
+            <p class="text-base font-extrabold text-slate-800">🔎 ${mg.question}</p>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">${cardsHtml}</div>
+          </div>
+        `;
+      }
+
+      justJumpedOnMap = false;
+
+      return `
+        <div class="space-y-6 pop-in">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <button onclick="navigateTo('map')" class="inline-flex items-center gap-2 px-4 py-2 rounded-2xl bg-white border border-slate-200 text-sm font-bold text-slate-700 hover:bg-slate-50 shadow-sm">
+              <span>←</span>
+              <span>უკან მწერლების რუკაზე</span>
+            </button>
+            <div class="px-4 py-2 rounded-2xl bg-amber-100 text-amber-900 text-xs sm:text-sm font-extrabold">
+              🏕️ ყოველი წაკითხული მოთხრობა = +1 ნაბიჯი წინ რუკაზე!
+            </div>
+          </div>
+
+          <!-- Current Zone Spotlight & Mini-Game -->
+          <section class="rounded-3xl bg-gradient-to-r ${currentStop.bg} border-2 p-6 sm:p-8 shadow-xl space-y-5">
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+              <div class="flex items-center gap-4">
+                <div class="w-20 h-20 rounded-3xl bg-white/90 flex items-center justify-center text-5xl shadow-md shrink-0">
+                  ${currentStop.icon}
+                </div>
+                <div>
+                  <span class="inline-block px-3 py-1 rounded-full bg-slate-900/80 text-white text-xs font-extrabold mb-1">
+                    მიმდინარე ლოკაცია • ${currentStop.biome}
+                  </span>
+                  <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900">${currentStop.zone}</h2>
+                  <p class="text-sm sm:text-base text-slate-800 font-medium mt-1">${currentStop.desc}</p>
+                </div>
+              </div>
+              <button onclick="navigateTo('map')" class="px-5 py-3 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-extrabold shadow-md shrink-0 transition">
+                📚 წაიკითხე მოთხრობა შემდეგი ნახტომისთვის →
+              </button>
+            </div>
+
+            <!-- Interactive Location Mini-Game Box -->
+            <div class="rounded-3xl bg-white/95 border-2 border-white p-5 sm:p-6 shadow-inner space-y-4">
+              <div class="flex items-center justify-between gap-2">
+                <div class="flex items-center gap-2">
+                  <span class="text-2xl">🎮</span>
+                  <h3 class="text-lg font-extrabold text-indigo-800">ლოკაციის მინი-თამაში: ${mg.title}</h3>
+                </div>
+                ${isZoneGameDone ? '<span class="px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-extrabold">✅ თამაში მოგებულია (+2 ⭐)</span>' : ''}
+              </div>
+              ${miniGameHtml}
+            </div>
+          </section>
+
+          <!-- Full 6-Stop Visual Path -->
+          <section class="space-y-4">
+            <h3 class="text-lg sm:text-xl font-extrabold text-slate-800">🧭 შენი მოგზაურობის სრული ბილიკი (ტყიდან უდაბნომდე და მწვერვალებამდე)</h3>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+              ${stopsNodesHtml}
+            </div>
+          </section>
+        </div>
+      `;
+    }
+
+    function playZoneRiddle(idx) {
+      const stop = getCurrentStop();
+      const mg = stop.miniGame;
+      if (idx === mg.correctIdx) {
+        if (!appState.playedZoneGames.includes(stop.step)) {
+          appState.playedZoneGames.push(stop.step);
+          appState.stars += 2;
+          saveState();
+          showToast(`${mg.rewardText} (+2 ⭐)`, '🎉');
+        } else {
+          showToast(mg.rewardText, '🌟');
+        }
+        render();
+      } else {
+        showToast('კიდევ ერთხელ სცადე! დაფიქრდი ქართველ მწერლებზე.', '💡');
+      }
+    }
+
+    function playZoneSearchCard(idx) {
+      const stop = getCurrentStop();
+      const mg = stop.miniGame;
+      const card = mg.cards[idx];
+      if (card.found) {
+        if (!appState.playedZoneGames.includes(stop.step)) {
+          appState.playedZoneGames.push(stop.step);
+          appState.stars += 2;
+          saveState();
+          showToast(`${card.msg} (+2 ⭐)`, '🎉');
+        } else {
+          showToast(card.msg, '🌟');
+        }
+        render();
+      } else {
+        showToast(card.msg, '🔍');
+      }
+    }
+
+    // =========================================================================
+    // 5. VIEW 2: ISLAND INTERIOR & STORIES LIST
+    // =========================================================================
+
+    function renderIslandView() {
+      const island = ISLANDS.find(i => i.id === activeIslandId) || ISLANDS[0];
+      const stories = getIslandStories(island);
+
+      const storiesHtml = stories.map(story => {
+        const isDone = appState.completedStories.includes(story.id);
+        const diffBadge =
+          story.difficulty === 'მარტივი' ? 'bg-emerald-100 text-emerald-800' :
+          story.difficulty === 'საშუალო' ? 'bg-amber-100 text-amber-800' :
+          'bg-rose-100 text-rose-800';
+
+        return `
+          <div class="rounded-3xl bg-white border-2 ${isDone ? 'border-emerald-300' : 'border-slate-100'} p-5 sm:p-6 shadow-md hover:shadow-xl transition-all flex flex-col justify-between gap-4">
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-3">
+                <span class="text-xs font-bold text-indigo-600 bg-indigo-50 px-3 py-1 rounded-full">
+                  📍 ${story.location}
+                </span>
+                ${isDone
+                  ? '<span class="text-xs font-extrabold bg-emerald-500 text-white px-3 py-1 rounded-full">✅ წაკითხულია</span>'
+                  : '<span class="text-xs font-bold bg-slate-100 text-slate-600 px-3 py-1 rounded-full">ახალი მისია</span>'}
+              </div>
+
+              <div class="flex items-center gap-4 mb-3">
+                <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-amber-100 to-orange-100 border border-amber-200 flex items-center justify-center text-4xl shrink-0">
+                  ${story.coverIcon}
+                </div>
+                <div>
+                  <h4 class="text-lg sm:text-xl font-extrabold text-slate-800">${story.title}</h4>
+                  <div class="flex flex-wrap items-center gap-2 mt-1.5">
+                    <span class="px-2.5 py-0.5 rounded-lg text-xs font-bold ${diffBadge}">${story.difficulty}</span>
+                    <span class="text-xs font-semibold text-slate-500">👶 ${story.ageGroup}</span>
+                    <span class="text-xs font-semibold text-slate-500">⏱️ ${story.duration}</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <button onclick="navigateTo('story', '${island.id}', '${story.id}')"
+                    class="w-full py-3 px-4 rounded-2xl font-extrabold text-sm sm:text-base text-white bg-gradient-to-r ${island.gradient} hover:opacity-95 shadow-md flex items-center justify-center gap-2 transition">
+              <span>📖</span>
+              <span>${isDone ? 'ხელახლა წაკითხვა და თამაში' : 'თავგადასავლის დაწყება'}</span>
+            </button>
+          </div>
+        `;
+      }).join('');
+
+      return `
+        <div class="space-y-6 pop-in">
+          <button onclick="navigateTo('map')" class="inline-flex items-center gap-2 px-4 py-2 rounded-2xl bg-white border border-slate-200 text-sm font-bold text-slate-700 hover:bg-slate-50 shadow-sm transition">
+            <span>←</span>
+            <span>უკან მთავარ რუკაზე</span>
+          </button>
+
+          <div class="rounded-3xl bg-gradient-to-r ${island.gradient} p-6 sm:p-8 text-white shadow-xl relative overflow-hidden">
+            <div class="absolute right-6 bottom-2 text-8xl opacity-20">${island.icon}</div>
+            <div class="relative z-10 max-w-2xl space-y-2">
+              <span class="inline-block px-3 py-1 rounded-full bg-white/20 text-xs font-extrabold">
+                სამყარო ${island.number} • ${island.badgeIcon} ჯილდო: ${island.badgeName}
+              </span>
+              <h2 class="text-2xl sm:text-4xl font-extrabold">${island.title}</h2>
+              <p class="text-sm sm:text-base text-white/90 font-medium">${island.subtitle}</p>
+            </div>
+          </div>
+
+          <div>
+            <h3 class="text-lg sm:text-xl font-extrabold text-slate-800 mb-4">📚 აირჩიე მოთხრობა ამ კუნძულზე:</h3>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+              ${storiesHtml}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 6. VIEW 3: FULL STORY CYCLE (PREDICTION -> SMART READER -> GAMES -> REWARD)
+    // =========================================================================
+
+    function getActiveIslandAndStory() {
+      const island = ISLANDS.find(i => i.id === activeIslandId) || ISLANDS[0];
+      const stories = getIslandStories(island);
+      const story = stories.find(s => s.id === activeStoryId) || stories[0];
+      return { island, story };
+    }
+
+    function renderStoryView() {
+      const { island, story } = getActiveIslandAndStory();
+
+      const steps = [
+        { key: 'prediction', label: '1. წინასწარმეტყველება', icon: '🔮' },
+        { key: 'reading', label: '2. კითხვა', icon: '📖' },
+        { key: 'activities', label: '3. მისიები', icon: '🎮' },
+        { key: 'reward', label: '4. რუკაზე ნახტომი', icon: '🗺️' }
+      ];
+
+      const stepperHtml = steps.map(st => {
+        const isActive = storyStep === st.key;
+        return `
+          <div class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs sm:text-sm font-extrabold transition ${
+            isActive ? 'bg-indigo-600 text-white shadow' : 'bg-white/80 text-slate-500'
+          }">
+            <span>${st.icon}</span>
+            <span class="hidden sm:inline">${st.label}</span>
+          </div>
+        `;
+      }).join('');
+
+      let stepContent = '';
+      if (storyStep === 'prediction') {
+        stepContent = renderPredictionStep(island, story);
+      } else if (storyStep === 'reading') {
+        stepContent = renderSmartReaderStep(island, story);
+      } else if (storyStep === 'activities') {
+        stepContent = renderActivitiesStep(island, story);
+      } else if (storyStep === 'reward') {
+        stepContent = renderRewardStep(island, story);
+      }
+
+      return `
+        <div class="space-y-5 pop-in">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <button onclick="navigateTo('island', '${island.id}')" class="inline-flex items-center gap-2 px-4 py-2 rounded-2xl bg-white border border-slate-200 text-xs sm:text-sm font-bold text-slate-700 hover:bg-slate-50 shadow-sm">
+              <span>←</span>
+              <span>${island.title}</span>
+            </button>
+
+            <div class="flex items-center gap-1.5 bg-slate-200/70 p-1.5 rounded-2xl">
+              ${stepperHtml}
+            </div>
+          </div>
+
+          ${stepContent}
+        </div>
+      `;
+    }
+
+    function renderPredictionStep(island, story) {
+      const optionsHtml = story.prediction.options.map((opt, idx) => `
+        <button onclick="selectPredictionOption(${idx})"
+                class="w-full text-left p-4 rounded-2xl border-2 border-indigo-100 hover:border-indigo-500 bg-indigo-50/40 hover:bg-indigo-50 transition flex items-center gap-3.5 group">
+          <span class="w-8 h-8 rounded-full bg-white border-2 border-indigo-200 group-hover:bg-indigo-600 group-hover:text-white group-hover:border-indigo-600 flex items-center justify-center font-extrabold text-sm text-indigo-700 shrink-0 transition">
+            ${idx + 1}
+          </span>
+          <span class="text-sm sm:text-base font-bold text-slate-800">${opt}</span>
+        </button>
+      `).join('');
+
+      return `
+        <div class="max-w-3xl mx-auto rounded-3xl bg-white border-2 border-indigo-100 p-6 sm:p-8 shadow-xl space-y-6">
+          <div class="text-center space-y-2">
+            <span class="inline-block px-3.5 py-1 rounded-full bg-purple-100 text-purple-800 text-xs font-extrabold">
+              🔮 წინასწარმეტყველების თამაში • კითხვამდე
+            </span>
+            <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-800">${story.title}</h2>
+          </div>
+
+          <div class="rounded-3xl bg-gradient-to-br from-amber-50 via-sky-50 to-indigo-50 border-2 border-amber-200/80 p-6 text-center space-y-3">
+            <div class="text-6xl sm:text-7xl float-slow inline-block">${story.coverIcon}</div>
+            <p class="text-sm sm:text-base font-semibold text-slate-700 max-w-xl mx-auto leading-relaxed">
+              „${story.prediction.sceneDesc}“
+            </p>
+          </div>
+
+          <div class="space-y-3">
+            <h3 class="text-lg font-extrabold text-slate-800 text-center">🤔 ${story.prediction.question}</h3>
+            <div class="space-y-2.5">
+              ${optionsHtml}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function selectPredictionOption(idx) {
+      const { story } = getActiveIslandAndStory();
+      showToast(story.prediction.feedback, '🔮');
+      storyStep = 'reading';
+      render();
+    }
+
+    function formatParagraphWithVocab(text, storyId) {
+      return text.replace(/\[\[(.*?)\]\]/g, (match, word) => {
+        const safeWord = word.replace(/'/g, "\\'");
+        return `<span onclick="openVocabModal('${storyId}', '${safeWord}')" class="vocab-word" title="დააჭირე განმარტების სანახავად">${word}</span>`;
+      });
+    }
+
+    function renderSmartReaderStep(island, story) {
+      const { fontSize, lineHeight, theme } = appState.readerSettings;
+
+      const themeClasses =
+        theme === 'light' ? 'bg-white text-slate-800 border-slate-200' :
+        theme === 'night' ? 'night-mode bg-slate-900 text-amber-50 border-slate-700' :
+        'bg-[#fffbeb] text-slate-800 border-amber-200';
+
+      const part1Html = story.part1.map((p, idx) => `
+        <p id="sentence-p1-${idx}" class="mb-4 transition-all">${formatParagraphWithVocab(p, story.id)}</p>
+      `).join('');
+
+      let midPauseAndPart2Html = '';
+      if (!midPauseAnswered) {
+        const pauseOpts = story.midPause.options.map((opt, idx) => `
+          <button onclick="answerMidPause(${idx})"
+                  class="w-full text-left p-3.5 rounded-2xl bg-white hover:bg-amber-100/70 border-2 border-amber-300 text-slate-800 font-bold text-sm sm:text-base transition flex items-center gap-3">
+            <span class="w-7 h-7 rounded-full bg-amber-400 text-amber-950 flex items-center justify-center text-xs font-extrabold shrink-0">?</span>
+            <span>${opt}</span>
+          </button>
+        `).join('');
+
+        midPauseAndPart2Html = `
+          <div class="my-6 rounded-3xl bg-gradient-to-r from-amber-100 via-orange-100 to-yellow-100 border-2 border-amber-300 p-5 sm:p-6 text-slate-800 space-y-4 shadow-inner">
+            <div class="flex items-center gap-2.5">
+              <span class="text-2xl">⏸️</span>
+              <div>
+                <div class="text-xs font-extrabold uppercase text-amber-800">ინტერაქტიული პაუზა</div>
+                <h4 class="text-base sm:text-lg font-extrabold">${story.midPause.question}</h4>
+              </div>
+            </div>
+            <div class="space-y-2">
+              ${pauseOpts}
+            </div>
+            <p class="text-xs font-semibold text-amber-900">💡 აირჩიე შენი ვარაუდი და მოთხრობის გაგრძელება მაშინვე გაიხსნება!</p>
+          </div>
+        `;
+      } else {
+        const part2Html = story.part2.map((p, idx) => `
+          <p id="sentence-p2-${idx}" class="mb-4 transition-all">${formatParagraphWithVocab(p, story.id)}</p>
+        `).join('');
+
+        midPauseAndPart2Html = `
+          <div class="pt-2 border-t-2 border-dashed border-amber-300/60 pop-in">
+            ${part2Html}
+          </div>
+          <div class="mt-8 pt-6 border-t border-slate-200/50 flex flex-col sm:flex-row items-center justify-between gap-4">
+            <div class="text-sm font-bold opacity-80">
+              🎉 ყოჩაღ! მოთხრობა ბოლომდე წაიკითხე! ახლა დროა, მისიები შეასრულო.
+            </div>
+            <button onclick="goToActivities()"
+                    class="w-full sm:w-auto px-6 py-3.5 rounded-2xl font-extrabold text-white bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-600 hover:to-teal-700 shadow-lg pulse-glow flex items-center justify-center gap-2 transition">
+              <span>🎮</span>
+              <span>თამაშებსა და მისიებზე გადასვლა →</span>
+            </button>
+          </div>
+        `;
+      }
+
+      return `
+        <div class="max-w-4xl mx-auto space-y-4">
+          <div class="rounded-3xl bg-white border-2 border-indigo-100 p-3.5 sm:p-4 shadow-md flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-1.5">
+              <span class="text-xs font-bold text-slate-500 mr-1">შრიფტი:</span>
+              <button onclick="setReaderSetting('fontSize', 'text-base')" class="px-2.5 py-1.5 rounded-xl text-xs font-extrabold border ${fontSize === 'text-base' ? 'bg-indigo-600 text-white border-indigo-600' : 'bg-slate-50 text-slate-700'}">ა</button>
+              <button onclick="setReaderSetting('fontSize', 'text-lg')" class="px-2.5 py-1.5 rounded-xl text-sm font-extrabold border ${fontSize === 'text-lg' ? 'bg-indigo-600 text-white border-indigo-600' : 'bg-slate-50 text-slate-700'}">ა+</button>
+              <button onclick="setReaderSetting('fontSize', 'text-2xl')" class="px-2.5 py-1.5 rounded-xl text-base font-extrabold border ${fontSize === 'text-2xl' ? 'bg-indigo-600 text-white border-indigo-600' : 'bg-slate-50 text-slate-700'}">ა++</button>
+            </div>
+
+            <div class="flex items-center gap-1.5">
+              <span class="text-xs font-bold text-slate-500 mr-1">დაშორება:</span>
+              <button onclick="setReaderSetting('lineHeight', 'leading-normal')" class="px-2.5 py-1.5 rounded-xl text-xs font-bold border ${lineHeight === 'leading-normal' ? 'bg-indigo-600 text-white border-indigo-600' : 'bg-slate-50 text-slate-700'}">მჭიდრო</button>
+              <button onclick="setReaderSetting('lineHeight', 'leading-relaxed')" class="px-2.5 py-1.5 rounded-xl text-xs font-bold border ${lineHeight === 'leading-relaxed' ? 'bg-indigo-600 text-white border-indigo-600' : 'bg-slate-50 text-slate-700'}">საშუალო</button>
+              <button onclick="setReaderSetting('lineHeight', 'leading-loose')" class="px-2.5 py-1.5 rounded-xl text-xs font-bold border ${lineHeight === 'leading-loose' ? 'bg-indigo-600 text-white border-indigo-600' : 'bg-slate-50 text-slate-700'}">ფართო</button>
+            </div>
+
+            <div class="flex items-center gap-1.5">
+              <span class="text-xs font-bold text-slate-500 mr-1">ფონი:</span>
+              <button onclick="setReaderSetting('theme', 'light')" class="w-7 h-7 rounded-full bg-white border-2 ${theme === 'light' ? 'border-indigo-600 ring-2 ring-indigo-200' : 'border-slate-300'}" title="თეთრი"></button>
+              <button onclick="setReaderSetting('theme', 'warm')" class="w-7 h-7 rounded-full bg-[#fef3c7] border-2 ${theme === 'warm' ? 'border-indigo-600 ring-2 ring-indigo-200' : 'border-amber-300'}" title="თბილი კრემისფერი"></button>
+              <button onclick="setReaderSetting('theme', 'night')" class="w-7 h-7 rounded-full bg-slate-800 border-2 ${theme === 'night' ? 'border-indigo-400 ring-2 ring-indigo-300' : 'border-slate-600'}" title="ღამის რეჟიმი"></button>
+            </div>
+
+            <button onclick="toggleReadingAudio()" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold flex items-center gap-2 transition ${
+              isSpeaking ? 'bg-rose-500 text-white shadow' : 'bg-sky-100 text-sky-800 hover:bg-sky-200'
+            }">
+              <span>${isSpeaking ? '⏹️' : '🔊'}</span>
+              <span>${isSpeaking ? 'მოსმენის შეჩერება' : 'ტექსტის მოსმენა'}</span>
+            </button>
+          </div>
+
+          <div class="flex items-center justify-between px-4 py-2 rounded-2xl bg-amber-100/80 text-amber-900 text-xs font-bold">
+            <span>💎 მინიშნება: ყვითლად მონიშნულ სიტყვებზე დაჭერით ნახავ განმარტებას და შეინახავ „სიტყვების საგანძურში“!</span>
+          </div>
+
+          <article class="rounded-3xl border-2 p-6 sm:p-10 shadow-xl transition-colors duration-300 ${themeClasses}">
+            <div class="flex items-center gap-3 mb-6 pb-4 border-b border-current/10">
+              <span class="text-4xl">${story.coverIcon}</span>
+              <div>
+                <div class="text-xs font-bold opacity-70">${island.title} • ${story.location}</div>
+                <h2 class="text-2xl sm:text-3xl font-extrabold">${story.title}</h2>
+              </div>
+            </div>
+
+            <div class="${fontSize} ${lineHeight} font-medium">
+              ${part1Html}
+              ${midPauseAndPart2Html}
+            </div>
+          </article>
+        </div>
+      `;
+    }
+
+    function setReaderSetting(key, value) {
+      appState.readerSettings[key] = value;
+      saveState();
+      render();
+    }
+
+    function answerMidPause(idx) {
+      midPauseAnswered = true;
+      showToast('შესანიშნავი ვარაუდია! ახლა წაიკითხე, როგორ გაგრძელდა ამბავი.', '📖');
+      render();
+    }
+
+    function toggleReadingAudio() {
+      if (isSpeaking) {
+        stopReadingAudio();
+        render();
+        return;
+      }
+
+      const { story } = getActiveIslandAndStory();
+      const paragraphs = midPauseAnswered ? [...story.part1, ...story.part2] : [...story.part1];
+      const cleanTexts = paragraphs.map(p => p.replace(/\[\[(.*?)\]\]/g, '$1'));
+
+      isSpeaking = true;
+      render();
+
+      let currentIdx = 0;
+
+      function highlightNext() {
+        document.querySelectorAll('.sentence-active').forEach(el => el.classList.remove('sentence-active'));
+        if (!isSpeaking || currentIdx >= cleanTexts.length) {
+          stopReadingAudio();
+          render();
+          return;
+        }
+
+        const p1El = document.getElementById(`sentence-p1-${currentIdx}`);
+        const p2El = document.getElementById(`sentence-p2-${currentIdx - story.part1.length}`);
+        const targetEl = p1El || p2El;
+        if (targetEl) {
+          targetEl.classList.add('sentence-active');
+          targetEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+
+        if ('speechSynthesis' in window) {
+          window.speechSynthesis.cancel();
+          const utter = new SpeechSynthesisUtterance(cleanTexts[currentIdx]);
+          utter.lang = 'ka-GE';
+          utter.rate = 0.92;
+          utter.onend = () => {
+            currentIdx++;
+            highlightNext();
+          };
+          utter.onerror = () => {
+            speechInterval = setTimeout(() => {
+              currentIdx++;
+              highlightNext();
+            }, 3500);
+          };
+          window.speechSynthesis.speak(utter);
+        } else {
+          speechInterval = setTimeout(() => {
+            currentIdx++;
+            highlightNext();
+          }, 3500);
+        }
+      }
+
+      highlightNext();
+    }
+
+    function stopReadingAudio() {
+      isSpeaking = false;
+      clearTimeout(speechInterval);
+      if ('speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+      }
+      document.querySelectorAll('.sentence-active').forEach(el => el.classList.remove('sentence-active'));
+    }
+
+    function openVocabModal(storyId, word) {
+      let definition = 'საინტერესო სიტყვა მოთხრობიდან.';
+      for (const isl of ISLANDS) {
+        const stories = getIslandStories(isl);
+        const st = stories.find(s => s.id === storyId);
+        if (st && st.vocabulary && st.vocabulary[word]) {
+          definition = st.vocabulary[word];
+          break;
+        }
+      }
+      currentVocabItem = { word, definition };
+      document.getElementById('vocab-modal-word').textContent = word;
+      document.getElementById('vocab-modal-def').textContent = definition;
+      const modal = document.getElementById('vocab-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeVocabModal() {
+      const modal = document.getElementById('vocab-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function saveCurrentVocabWord() {
+      if (!currentVocabItem) return;
+      const exists = appState.savedVocabulary.some(v => v.word === currentVocabItem.word);
+      if (!exists) {
+        appState.savedVocabulary.push(currentVocabItem);
+        appState.stars += 1;
+        saveState();
+        showToast(`სიტყვა „${currentVocabItem.word}“ დაემატა საგანძურში! (+1 ⭐)`, '💎');
+      } else {
+        showToast(`სიტყვა „${currentVocabItem.word}“ უკვე შენს საგანძურშია!`, '✨');
+      }
+      closeVocabModal();
+    }
+
+    // --- STEP 3C: INTERACTIVE MISSIONS ---
+    function goToActivities() {
+      stopReadingAudio();
+      const { story } = getActiveIslandAndStory();
+      window._shuffledEvents = [...story.activities.sequencing]
+        .map((text, originalIdx) => ({ text, originalIdx }))
+        .sort(() => Math.random() - 0.5);
+      seqSelectedOrder = [];
+      tfAnswers = {};
+      emotionSolved = false;
+      creativeText = '';
+      storyStep = 'activities';
+      render();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function renderActivitiesStep(island, story) {
+      const correctSeq = story.activities.sequencing;
+      const isSeqDone = seqSelectedOrder.length === correctSeq.length;
+
+      const shuffledList = window._shuffledEvents || correctSeq.map((text, originalIdx) => ({ text, originalIdx }));
+      const seqButtonsHtml = shuffledList.map(item => {
+        const chosenPos = seqSelectedOrder.indexOf(item.originalIdx);
+        const isChosen = chosenPos !== -1;
+        return `
+          <button onclick="pickSequenceEvent(${item.originalIdx})" ${isChosen ? 'disabled' : ''}
+                  class="w-full text-left p-3.5 rounded-2xl border-2 transition flex items-center gap-3 ${
+                    isChosen
+                      ? 'bg-emerald-50 border-emerald-400 text-emerald-900'
+                      : 'bg-white border-slate-200 hover:border-indigo-400 text-slate-800'
+                  }">
+            <span class="w-8 h-8 rounded-xl flex items-center justify-center font-extrabold text-sm shrink-0 ${
+              isChosen ? 'bg-emerald-500 text-white' : 'bg-slate-100 text-slate-600'
+            }">
+              ${isChosen ? chosenPos + 1 : '?'}
+            </span>
+            <span class="text-sm sm:text-base font-bold">${item.text}</span>
+          </button>
+        `;
+      }).join('');
+
+      const tfHtml = story.activities.trueFalse.map((item, idx) => {
+        const solved = tfAnswers[idx] === true;
+        return `
+          <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-3">
+            <p class="text-sm sm:text-base font-bold text-slate-800">„${item.statement}“</p>
+            <div class="flex flex-wrap items-center gap-2.5">
+              <button onclick="checkTrueFalse(${idx}, true)" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold transition ${
+                solved && item.isTrue ? 'bg-emerald-500 text-white' : 'bg-white border border-slate-300 hover:bg-emerald-50 text-slate-700'
+              }">
+                ✅ სიმართლეა
+              </button>
+              <button onclick="checkTrueFalse(${idx}, false)" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold transition ${
+                solved && !item.isTrue ? 'bg-emerald-500 text-white' : 'bg-white border border-slate-300 hover:bg-rose-50 text-slate-700'
+              }">
+                ❌ არ არის სწორი
+              </button>
+              ${solved ? '<span class="text-xs font-extrabold text-emerald-700 ml-1">ყოჩაღ! ზუსტია!</span>' : ''}
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      const emotionOptsHtml = story.activities.emotion.options.map((opt, idx) => `
+        <button onclick="checkEmotionOption(${idx})"
+                class="w-full text-left p-3.5 rounded-2xl border-2 transition flex items-center gap-3 ${
+                  emotionSolved && opt.correct
+                    ? 'bg-emerald-50 border-emerald-500 text-emerald-900'
+                    : 'bg-white border-slate-200 hover:border-purple-400 text-slate-800'
+                }">
+          <span class="text-xl">${emotionSolved && opt.correct ? '💛' : '💭'}</span>
+          <span class="text-sm sm:text-base font-bold">${opt.text}</span>
+        </button>
+      `).join('');
+
+      const allTfDone = story.activities.trueFalse.every((_, idx) => tfAnswers[idx] === true);
+      const canFinish = isSeqDone && allTfDone && emotionSolved;
+
+      return `
+        <div class="max-w-4xl mx-auto space-y-6">
+          <div class="rounded-3xl bg-gradient-to-r from-indigo-600 to-purple-600 text-white p-6 shadow-lg flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+              <span class="text-xs font-extrabold uppercase tracking-wider text-indigo-200">🎮 მოთხრობის მისიები</span>
+              <h2 class="text-2xl font-extrabold">შეასრულე დავალებები და გადახტი ახალ ლოკაციაზე!</h2>
+            </div>
+            <div class="px-4 py-2 rounded-2xl bg-white/20 text-xs font-extrabold shrink-0">
+              🌟 შეცდომის გარეშე სწავლა: მინიშნებები ჩართულია
+            </div>
+          </div>
+
+          <section class="rounded-3xl bg-white border-2 border-indigo-100 p-5 sm:p-6 shadow-md space-y-4">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2.5">
+                <span class="text-2xl">🧩</span>
+                <div>
+                  <h3 class="text-lg font-extrabold text-slate-800">აქტივობა 1: ააწყვე მოთხრობა</h3>
+                  <p class="text-xs sm:text-sm text-slate-500 font-medium">დააჭირე მოვლენებს იმ თანმიმდევრობით, როგორც მოთხრობაში მოხდა (1-დან ${correctSeq.length}-მდე).</p>
+                </div>
+              </div>
+              ${isSeqDone ? '<span class="px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-extrabold">✅ შესრულებულია</span>' : ''}
+            </div>
+            <div class="space-y-2.5">
+              ${seqButtonsHtml}
+            </div>
+          </section>
+
+          <section class="rounded-3xl bg-white border-2 border-indigo-100 p-5 sm:p-6 shadow-md space-y-4">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2.5">
+                <span class="text-2xl">🔎</span>
+                <div>
+                  <h3 class="text-lg font-extrabold text-slate-800">აქტივობა 2: სიმართლეა თუ არა?</h3>
+                  <p class="text-xs sm:text-sm text-slate-500 font-medium">შეამოწმე, რამდენად ყურადღებით წაიკითხე ტექსტი.</p>
+                </div>
+              </div>
+              ${allTfDone ? '<span class="px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-extrabold">✅ შესრულებულია</span>' : ''}
+            </div>
+            <div class="space-y-3">
+              ${tfHtml}
+            </div>
+          </section>
+
+          <section class="rounded-3xl bg-white border-2 border-indigo-100 p-5 sm:p-6 shadow-md space-y-4">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2.5">
+                <span class="text-2xl">🎭</span>
+                <div>
+                  <h3 class="text-lg font-extrabold text-slate-800">აქტივობა 3: მოთხრობის მთავარი აზრი</h3>
+                  <p class="text-xs sm:text-sm text-slate-500 font-medium">${story.activities.emotion.question}</p>
+                </div>
+              </div>
+              ${emotionSolved ? '<span class="px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-extrabold">✅ შესრულებულია</span>' : ''}
+            </div>
+            <div class="space-y-2.5">
+              ${emotionOptsHtml}
+            </div>
+          </section>
+
+          <section class="rounded-3xl bg-gradient-to-br from-amber-50 to-orange-50 border-2 border-amber-200 p-5 sm:p-6 shadow-md space-y-4">
+            <div class="flex items-center gap-2.5">
+              <span class="text-2xl">✍️</span>
+              <div>
+                <h3 class="text-lg font-extrabold text-slate-800">აქტივობა 4: მკითხველის დღიური</h3>
+                <p class="text-xs sm:text-sm text-slate-600 font-medium">${story.activities.creativePrompt}</p>
+              </div>
+            </div>
+            <textarea id="creative-ending-input" rows="3" oninput="creativeText = this.value"
+                      placeholder="დაწერე შენი აზრი..."
+                      class="w-full rounded-2xl border-2 border-amber-300 bg-white p-4 text-sm sm:text-base font-medium text-slate-800 focus:outline-none focus:border-indigo-500">${creativeText}</textarea>
+          </section>
+
+          <div class="flex flex-col sm:flex-row items-center justify-between gap-4 bg-white p-5 rounded-3xl border-2 border-indigo-100 shadow-lg">
+            <div class="text-sm font-bold text-slate-600">
+              ${canFinish
+                ? '🗝️ ყველა მისია შესრულებულია! გადახტი ახალ ლოკაციაზე რუკაზე!'
+                : '🔑 შეასრულე პირველი 3 აქტივობა, რომ რუკაზე წინ გადახტე!'}
+            </div>
+            <button onclick="completeStoryMission()" ${!canFinish ? 'disabled' : ''}
+                    class="w-full sm:w-auto px-7 py-4 rounded-2xl font-extrabold text-base transition flex items-center justify-center gap-2 ${
+                      canFinish
+                        ? 'bg-gradient-to-r from-amber-400 via-orange-500 to-rose-500 text-white shadow-xl hover:scale-105 cursor-pointer pulse-glow'
+                        : 'bg-slate-200 text-slate-400 cursor-not-allowed'
+                    }">
+              <span>🚀</span>
+              <span>ჯილდოს მიღება და ნახტომი რუკაზე!</span>
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    function pickSequenceEvent(originalIdx) {
+      const expectedIdx = seqSelectedOrder.length;
+      if (originalIdx === expectedIdx) {
+        seqSelectedOrder.push(originalIdx);
+        showToast(`სწორია! ეს იყო მე-${expectedIdx + 1} მოვლენა.`, '🧩');
+        render();
+      } else {
+        showToast('მოდი, კიდევ ერთხელ დავფიქრდეთ: რა მოხდა ამაზე ადრე მოთხრობაში?', '💡');
+      }
+    }
+
+    function checkTrueFalse(idx, userChoice) {
+      const { story } = getActiveIslandAndStory();
+      const item = story.activities.trueFalse[idx];
+      if (userChoice === item.isTrue) {
+        tfAnswers[idx] = true;
+        showToast('ზუსტი პასუხია! ყოჩაღ!', '🌟');
+        render();
+      } else {
+        showToast(`მინიშნება: ${item.hint}`, '💡');
+      }
+    }
+
+    function checkEmotionOption(idx) {
+      const { story } = getActiveIslandAndStory();
+      const opt = story.activities.emotion.options[idx];
+      if (opt.correct) {
+        emotionSolved = true;
+        showToast('შესანიშნავად ამოიცანი მოთხრობის სათქმელი!', '💛');
+        render();
+      } else {
+        showToast(`მინიშნება: ${opt.hint}`, '💡');
+      }
+    }
+
+    function completeStoryMission() {
+      const { island, story } = getActiveIslandAndStory();
+      const isFirstTime = !appState.completedStories.includes(story.id);
+
+      if (isFirstTime) {
+        appState.completedStories.push(story.id);
+        appState.stars += 3;
+        appState.skillMetrics.comprehension += 1;
+        appState.skillMetrics.sequencing += 1;
+        appState.skillMetrics.emotions += 1;
+      } else {
+        appState.stars += 1;
+      }
+
+      // Move forward 1 step on the Adventure Map!
+      if ((appState.mapPosition || 0) < ADVENTURE_STOPS.length - 1) {
+        appState.mapPosition = (appState.mapPosition || 0) + 1;
+        justJumpedOnMap = true;
+      }
+
+      if (!appState.earnedBadges.some(b => b.id === island.id)) {
+        appState.earnedBadges.push({
+          id: island.id,
+          name: island.badgeName,
+          icon: island.badgeIcon,
+          islandTitle: island.title
+        });
+      }
+
+      const trimmedCreative = (creativeText || '').trim();
+      if (trimmedCreative.length > 0) {
+        appState.skillMetrics.creativity += 1;
+        appState.journalEntries.unshift({
+          storyTitle: story.title,
+          islandTitle: island.title,
+          text: trimmedCreative,
+          date: new Date().toLocaleDateString('ka-GE')
+        });
+      }
+
+      saveState();
+      storyStep = 'reward';
+      render();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // --- STEP 3D: INTERACTIVE REWARD + LIVE JUMP MAP + MINI-GAME ---
+    function renderRewardStep(island, story) {
+      const avatar = getAvatarObj();
+      const currentPos = Math.min(appState.mapPosition || 0, ADVENTURE_STOPS.length - 1);
+      const currentStop = ADVENTURE_STOPS[currentPos];
+      const prevStop = ADVENTURE_STOPS[Math.max(0, currentPos - 1)];
+
+      const visualTrackHtml = ADVENTURE_STOPS.map((st, idx) => {
+        const isCurrent = idx === currentPos;
+        const isPassed = idx < currentPos;
+        return `
+          <div class="flex flex-col items-center text-center min-w-[95px]">
+            <div class="relative w-14 h-14 rounded-2xl flex items-center justify-center text-3xl border-2 transition-all ${
+              isCurrent
+                ? 'bg-amber-400 border-amber-700 scale-110 shadow-xl ring-4 ring-amber-200'
+                : isPassed
+                ? 'bg-emerald-100 border-emerald-400'
+                : 'bg-slate-100 border-slate-200 opacity-60'
+            }">
+              ${st.icon}
+              ${isCurrent ? `<span class="absolute -top-3 -right-2 text-2xl avatar-hop">${avatar.icon}</span>` : ''}
+            </div>
+            <span class="text-[11px] font-extrabold mt-1.5 leading-tight ${isCurrent ? 'text-indigo-800' : 'text-slate-600'}">
+              ${st.zone}
+            </span>
+          </div>
+        `;
+      }).join('<div class="h-1.5 flex-1 min-w-[14px] bg-gradient-to-r from-emerald-400 to-amber-400 rounded-full mt-7"></div>');
+
+      return `
+        <div class="max-w-3xl mx-auto rounded-3xl bg-white border-4 border-amber-300 p-6 sm:p-9 shadow-2xl text-center space-y-6 pop-in">
+          <div class="inline-block px-4 py-1.5 rounded-full bg-amber-100 text-amber-900 text-xs font-extrabold">
+            🎉 ვაშა! შენ გადახტი ახალ ლოკაციაზე!
+          </div>
+
+          <!-- Jump Visualization Banner -->
+          <div class="rounded-3xl bg-gradient-to-r ${currentStop.bg} border-2 p-5 sm:p-6 space-y-3">
+            <div class="flex items-center justify-center gap-4 text-4xl sm:text-5xl">
+              <span class="opacity-70">${prevStop.icon}</span>
+              <span class="text-2xl font-extrabold text-slate-700">➡️ ${avatar.icon} ➡️</span>
+              <span class="float-slow">${currentStop.icon}</span>
+            </div>
+            <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900">
+              ახალი ადგილი: ${currentStop.zone}!
+            </h2>
+            <p class="text-sm sm:text-base font-semibold text-slate-800 max-w-xl mx-auto">
+              ${currentStop.desc}
+            </p>
+          </div>
+
+          <!-- Visual Path Strip -->
+          <div class="bg-slate-50 p-4 rounded-3xl border border-slate-200">
+            <div class="text-xs font-extrabold text-slate-500 mb-3">🗺️ შენი ნახტომი სათავგადასავლო რუკაზე:</div>
+            <div class="flex items-start justify-between overflow-x-auto pb-2 gap-1">
+              ${visualTrackHtml}
+            </div>
+          </div>
+
+          <!-- Rewards Summary -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-left">
+            <div class="p-4 rounded-2xl bg-amber-50 border-2 border-amber-200 flex items-center gap-3.5">
+              <span class="text-4xl">⭐</span>
+              <div>
+                <div class="text-xs font-bold text-amber-800">დაგროვებული ვარსკვლავები</div>
+                <div class="text-xl font-extrabold text-slate-800">+3 ვარსკვლავი</div>
+              </div>
+            </div>
+
+            <div class="p-4 rounded-2xl bg-purple-50 border-2 border-purple-200 flex items-center gap-3.5">
+              <span class="text-4xl">${island.badgeIcon}</span>
+              <div>
+                <div class="text-xs font-bold text-purple-800">სამკერდე ნიშანი</div>
+                <div class="text-base font-extrabold text-slate-800">${island.badgeName}</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Action Buttons: Play Mini-Game in New Zone or Continue -->
+          <div class="flex flex-col sm:flex-row items-center justify-center gap-3 pt-2">
+            <button onclick="navigateTo('journey')" class="w-full sm:w-auto px-7 py-4 rounded-2xl font-extrabold text-white bg-gradient-to-r from-amber-500 via-orange-500 to-rose-500 hover:opacity-95 shadow-xl pulse-glow transition flex items-center justify-center gap-2">
+              <span>🎮</span>
+              <span>ითამაშე „${currentStop.zone}“-ის მინი-თამაში!</span>
+            </button>
+            <button onclick="navigateTo('map')" class="w-full sm:w-auto px-6 py-4 rounded-2xl font-extrabold text-indigo-700 bg-indigo-50 hover:bg-indigo-100 transition">
+              🗺️ შემდეგი მოთხრობის არჩევა
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 7. VIEW 4: TRAVELER'S PASSPORT
+    // =========================================================================
+
+    function renderPassportView() {
+      const level = getCurrentLevel();
+      const avatar = getAvatarObj();
+
+      const avatarCardsHtml = AVATARS.map(av => {
+        const selected = av.id === appState.avatarId;
+        return `
+          <button onclick="selectAvatar('${av.id}')"
+                  class="p-4 rounded-2xl border-2 text-left transition flex items-center gap-3 ${
+                    selected ? 'bg-indigo-50 border-indigo-600 ring-2 ring-indigo-200' : 'bg-white border-slate-200 hover:border-indigo-300'
+                  }">
+            <span class="text-4xl">${av.icon}</span>
+            <div>
+              <div class="text-sm font-extrabold text-slate-800">${av.name}</div>
+              <div class="text-xs text-slate-500">${av.desc}</div>
+            </div>
+          </button>
+        `;
+      }).join('');
+
+      const badgesHtml = appState.earnedBadges.length > 0
+        ? appState.earnedBadges.map(b => `
+            <div class="p-4 rounded-2xl bg-gradient-to-br from-amber-50 to-yellow-100 border-2 border-amber-300 text-center space-y-1">
+              <div class="text-4xl">${b.icon}</div>
+              <div class="text-sm font-extrabold text-slate-800">${b.name}</div>
+              <div class="text-[11px] font-semibold text-amber-800">${b.islandTitle}</div>
+            </div>
+          `).join('')
+        : `<p class="text-sm text-slate-500 col-span-full bg-slate-50 p-4 rounded-2xl">ჯერ სამკერდე ნიშანი არ გაქვს. წაიკითხე პირველი მოთხრობა!</p>`;
+
+      const vocabHtml = appState.savedVocabulary.length > 0
+        ? appState.savedVocabulary.map(v => `
+            <div class="p-3.5 rounded-2xl bg-amber-50/70 border border-amber-200">
+              <div class="text-sm font-extrabold text-amber-900">💎 ${v.word}</div>
+              <p class="text-xs sm:text-sm text-slate-700 mt-1">${v.definition}</p>
+            </div>
+          `).join('')
+        : `<p class="text-sm text-slate-500 bg-slate-50 p-4 rounded-2xl">კითხვის დროს დააჭირე ყვითლად მონიშნულ სიტყვებს და შეაგროვე შენი „სიტყვების საგანძური“!</p>`;
+
+      const journalHtml = appState.journalEntries.length > 0
+        ? appState.journalEntries.map(j => `
+            <div class="p-4 rounded-2xl bg-indigo-50/60 border border-indigo-100 space-y-1">
+              <div class="flex items-center justify-between text-xs font-bold text-indigo-700">
+                <span>📖 ${j.storyTitle} (${j.islandTitle})</span>
+                <span>${j.date}</span>
+              </div>
+              <p class="text-sm text-slate-800 font-medium italic">„${j.text}“</p>
+            </div>
+          `).join('')
+        : `<p class="text-sm text-slate-500 bg-slate-50 p-4 rounded-2xl">აქ შეინახება შენი შემოქმედებითი ჩანაწერები.</p>`;
+
+      return `
+        <div class="space-y-6 pop-in">
+          <div class="rounded-3xl bg-white border-2 border-indigo-100 p-6 sm:p-8 shadow-xl flex flex-col md:flex-row items-center justify-between gap-6">
+            <div class="flex flex-col sm:flex-row items-center gap-5 text-center sm:text-left">
+              <div class="w-24 h-24 rounded-3xl bg-gradient-to-br from-amber-300 via-orange-400 to-rose-400 flex items-center justify-center text-6xl shadow-lg">
+                ${avatar.icon}
+              </div>
+              <div class="space-y-2">
+                <span class="inline-block px-3 py-1 rounded-full text-xs font-extrabold ${level.color}">
+                  ${level.icon} ${level.title}
+                </span>
+                <div class="flex items-center gap-2 justify-center sm:justify-start">
+                  <input type="text" value="${appState.studentName}" onchange="updateStudentName(this.value)"
+                         class="text-2xl font-extrabold text-slate-800 bg-slate-50 border border-slate-200 rounded-xl px-3 py-1 focus:outline-none focus:border-indigo-500"
+                         title="შეცვალე შენი სახელი" />
+                </div>
+                <p class="text-xs sm:text-sm text-slate-500 font-medium">
+                  წაკითხული მოთხრობები: <strong>${appState.completedStories.length}</strong> • ვარსკვლავები: <strong>${appState.stars} ⭐</strong> • რუკის ნაბიჯი: <strong>${(appState.mapPosition || 0) + 1}/${ADVENTURE_STOPS.length}</strong>
+                </p>
+              </div>
+            </div>
+
+            <div class="bg-slate-50 p-4 rounded-2xl border border-slate-200 text-xs space-y-1.5 min-w-[230px]">
+              <div class="font-extrabold text-slate-700 mb-1">🏆 მკითხველის საფეხურები:</div>
+              ${READER_LEVELS.map(l => `
+                <div class="flex items-center justify-between ${appState.stars >= l.minStars ? 'text-indigo-700 font-extrabold' : 'text-slate-400'}">
+                  <span>${l.icon} ${l.title}</span>
+                  <span>${l.minStars} ⭐</span>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+
+          <section class="rounded-3xl bg-white border-2 border-indigo-100 p-6 shadow-md space-y-4">
+            <h3 class="text-lg font-extrabold text-slate-800">🦊 აირჩიე შენი საკითხავი პერსონაჟი (ავატარი)</h3>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+              ${avatarCardsHtml}
+            </div>
+          </section>
+
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <section class="rounded-3xl bg-white border-2 border-indigo-100 p-6 shadow-md space-y-4">
+              <h3 class="text-lg font-extrabold text-slate-800">🏅 კუნძულების სამკერდე ნიშნები</h3>
+              <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+                ${badgesHtml}
+              </div>
+            </section>
+
+            <section class="rounded-3xl bg-white border-2 border-indigo-100 p-6 shadow-md space-y-4">
+              <h3 class="text-lg font-extrabold text-slate-800">💎 სიტყვების საგანძური (${appState.savedVocabulary.length})</h3>
+              <div class="space-y-2.5 max-h-72 overflow-y-auto pr-1">
+                ${vocabHtml}
+              </div>
+            </section>
+          </div>
+
+          <section class="rounded-3xl bg-white border-2 border-indigo-100 p-6 shadow-md space-y-4">
+            <h3 class="text-lg font-extrabold text-slate-800">📓 ჩემი მკითხველის დღიური</h3>
+            <div class="space-y-3">
+              ${journalHtml}
+            </div>
+          </section>
+        </div>
+      `;
+    }
+
+    function selectAvatar(id) {
+      appState.avatarId = id;
+      saveState();
+      showToast(`შენი პერსონაჟი შეიცვალა: ${getAvatarObj().name}`, getAvatarObj().icon);
+      render();
+    }
+
+    function updateStudentName(val) {
+      const clean = val.trim();
+      if (clean) {
+        appState.studentName = clean;
+        saveState();
+        showToast('სახელი განახლდა მოგზაურის პასპორტში!', '🎒');
+      }
+    }
+
+    // =========================================================================
+    // 8. VIEW 5: TEACHER DASHBOARD
+    // =========================================================================
+
+    function renderTeacherView() {
+      const m = appState.skillMetrics;
+      const allStudents = [
+        {
+          name: `${appState.studentName} (მიმდინარე პროფილი)`,
+          storiesRead: appState.completedStories.length,
+          stars: appState.stars,
+          topSkill: m.creativity > 0 ? 'შემოქმედებითობა' : m.comprehension > 0 ? 'ტექსტის გაგება' : 'იწყებს მოგზაურობას',
+          focusArea: m.creativity === 0 ? 'ალტერნატიული დასასრულის წერა' : '—'
+        },
+        ...appState.classStudents
+      ];
+
+      const studentsRowsHtml = allStudents.map(st => `
+        <tr class="border-b border-slate-100 hover:bg-slate-50/80">
+          <td class="py-3.5 px-4 font-extrabold text-slate-800">${st.name}</td>
+          <td class="py-3.5 px-4 font-bold text-indigo-700">${st.storiesRead} მოთხრობა</td>
+          <td class="py-3.5 px-4 font-bold text-amber-600">${st.stars} ⭐</td>
+          <td class="py-3.5 px-4">
+            <span class="px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-800 text-xs font-bold">${st.topSkill}</span>
+          </td>
+          <td class="py-3.5 px-4 text-xs font-semibold text-slate-600">${st.focusArea}</td>
+        </tr>
+      `).join('');
+
+      const assignmentsHtml = appState.teacherAssignments.map(a => `
+        <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 flex items-center justify-between gap-3">
+          <div>
+            <div class="text-sm font-extrabold text-slate-800">📚 ${a.title}</div>
+            <div class="text-xs text-slate-500 font-semibold">სამიზნე ჯგუფი: ${a.targetClass}</div>
+          </div>
+          <span class="px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-extrabold">${a.status}</span>
+        </div>
+      `).join('');
+
+      return `
+        <div class="space-y-6 pop-in">
+          <div class="rounded-3xl bg-gradient-to-r from-slate-800 via-indigo-900 to-slate-900 text-white p-6 sm:p-8 shadow-xl flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+              <span class="inline-block px-3 py-1 rounded-full bg-white/15 text-xs font-extrabold mb-2">
+                👩‍🏫 მასწავლებლის სივრცე
+              </span>
+              <h2 class="text-2xl sm:text-3xl font-extrabold">კლასის კითხვის პროგრესი და ახალი ტექსტების დამატება</h2>
+              <p class="text-xs sm:text-sm text-slate-300 mt-1">
+                შეგიძლიათ დაამატოთ ვაჟა-ფშაველას, ნოდარ დუმბაძის ან სხვა ქართველი მწერლების ახალი მოთხრობები პირდაპირ საიტზე.
+              </p>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+            <div class="rounded-3xl bg-white border-2 border-indigo-100 p-5 shadow-sm">
+              <div class="text-2xl mb-1">📖</div>
+              <div class="text-xs font-bold text-slate-500">ტექსტის პირდაპირი გაგება</div>
+              <div class="text-2xl font-extrabold text-indigo-700 mt-1">${m.comprehension} მისია</div>
+            </div>
+            <div class="rounded-3xl bg-white border-2 border-indigo-100 p-5 shadow-sm">
+              <div class="text-2xl mb-1">🧩</div>
+              <div class="text-xs font-bold text-slate-500">მოვლენების თანმიმდევრობა</div>
+              <div class="text-2xl font-extrabold text-emerald-700 mt-1">${m.sequencing} მისია</div>
+            </div>
+            <div class="rounded-3xl bg-white border-2 border-indigo-100 p-5 shadow-sm">
+              <div class="text-2xl mb-1">🎭</div>
+              <div class="text-xs font-bold text-slate-500">მთავარი აზრის ამოცნობა</div>
+              <div class="text-2xl font-extrabold text-purple-700 mt-1">${m.emotions} მისია</div>
+            </div>
+            <div class="rounded-3xl bg-white border-2 border-indigo-100 p-5 shadow-sm">
+              <div class="text-2xl mb-1">✍️</div>
+              <div class="text-xs font-bold text-slate-500">შემოქმედებითი აზროვნება</div>
+              <div class="text-2xl font-extrabold text-amber-600 mt-1">${m.creativity} ჩანაწერი</div>
+            </div>
+          </div>
+
+          <section class="rounded-3xl bg-white border-2 border-indigo-100 p-6 shadow-md space-y-4">
+            <h3 class="text-lg font-extrabold text-slate-800">📊 მოსწავლეთა ინდივიდუალური პროგრესი</h3>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse">
+                <thead>
+                  <tr class="border-b-2 border-slate-100 text-xs font-extrabold uppercase text-slate-500">
+                    <th class="py-3 px-4">მოსწავლე</th>
+                    <th class="py-3 px-4">წაკითხული</th>
+                    <th class="py-3 px-4">ვარსკვლავები</th>
+                    <th class="py-3 px-4">ძლიერი უნარი</th>
+                    <th class="py-3 px-4">გასაძლიერებელი მიმართულება</th>
+                  </tr>
+                </thead>
+                <tbody class="text-sm">
+                  ${studentsRowsHtml}
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          <section class="rounded-3xl bg-white border-2 border-indigo-100 p-6 shadow-md space-y-4">
+            <h3 class="text-lg font-extrabold text-slate-800">📌 კლასისთვის საკითხავი მისიის მინიჭება</h3>
+            <div class="flex flex-col sm:flex-row gap-3">
+              <select id="assign-story-select" class="flex-1 rounded-2xl border-2 border-slate-200 px-4 py-3 text-sm font-bold text-slate-800 bg-white">
+                ${ISLANDS.flatMap(isl => getIslandStories(isl).map(s => `<option value="${s.title} (${isl.title})">${isl.icon} ${s.title} — ${isl.title} (${s.ageGroup})</option>`)).join('')}
+              </select>
+              <select id="assign-class-select" class="rounded-2xl border-2 border-slate-200 px-4 py-3 text-sm font-bold text-slate-800 bg-white">
+                <option value="I–II კლასი (6–8 წ.)">I–II კლასი (6–8 წ.)</option>
+                <option value="III–IV კლასი (8–10 წ.)">III–IV კლასი (8–10 წ.)</option>
+              </select>
+              <button onclick="addTeacherAssignment()" class="px-6 py-3 rounded-2xl font-extrabold text-sm text-white bg-indigo-600 hover:bg-indigo-700 shadow transition">
+                + მისიის დამატება
+              </button>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3 pt-2">
+              ${assignmentsHtml}
+            </div>
+          </section>
+
+          <section class="rounded-3xl bg-gradient-to-br from-indigo-50 to-purple-50 border-2 border-indigo-200 p-6 shadow-md space-y-4">
+            <div class="flex items-center gap-2.5">
+              <span class="text-2xl">✨</span>
+              <div>
+                <h3 class="text-lg font-extrabold text-slate-800">ახალი საკითხავი მოთხრობის დამატება საიტზე</h3>
+                <p class="text-xs text-slate-600 font-medium">ჩაწერე ქართველი მწერლის ტექსტი — ის ავტომატურად დაემატება არჩეულ სამყაროში!</p>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <select id="new-story-island" class="rounded-2xl border-2 border-indigo-200 px-4 py-3 text-sm font-bold text-slate-800 bg-white">
+                ${ISLANDS.map(isl => `<option value="${isl.id}">${isl.icon} ${isl.title}</option>`).join('')}
+              </select>
+              <input id="new-story-title" type="text" placeholder="მოთხრობის სათაური და ავტორი..." class="rounded-2xl border-2 border-indigo-200 px-4 py-3 text-sm font-bold text-slate-800 bg-white" />
+              <select id="new-story-age" class="rounded-2xl border-2 border-indigo-200 px-4 py-3 text-sm font-bold text-slate-800 bg-white">
+                <option value="6–8 წელი">I–II კლასი (6–8 წელი)</option>
+                <option value="8–10 წელი">III–IV კლასი (8–10 წელი)</option>
+              </select>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+              <textarea id="new-story-part1" rows="3" placeholder="პირველი ნაწილი (პაუზამდე)..." class="rounded-2xl border-2 border-indigo-200 p-3.5 text-sm font-medium text-slate-800 bg-white"></textarea>
+              <textarea id="new-story-part2" rows="3" placeholder="მეორე ნაწილი (გაგრძელება და დასასრული)..." class="rounded-2xl border-2 border-indigo-200 p-3.5 text-sm font-medium text-slate-800 bg-white"></textarea>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <input id="new-story-tf" type="text" placeholder="სიმართლეა თუ არა? (ჩაწერე სწორი დებულება ტექსტიდან)" class="rounded-2xl border-2 border-indigo-200 px-4 py-3 text-sm font-medium text-slate-800 bg-white" />
+              <button onclick="createCustomStory()" class="px-6 py-3 rounded-2xl font-extrabold text-sm text-white bg-gradient-to-r from-emerald-500 to-teal-600 hover:opacity-95 shadow-md transition">
+                📚 მოთხრობის გამოქვეყნება კუნძულზე
+              </button>
+            </div>
+          </section>
+        </div>
+      `;
+    }
+
+    function addTeacherAssignment() {
+      const storyTitle = document.getElementById('assign-story-select').value;
+      const targetClass = document.getElementById('assign-class-select').value;
+      appState.teacherAssignments.unshift({
+        id: 'assign-' + Date.now(),
+        title: storyTitle,
+        targetClass,
+        status: 'ახალი'
+      });
+      saveState();
+      showToast('ახალი საკითხავი მისია მიენიჭა კლასს!', '👩‍🏫');
+      render();
+    }
+
+    function createCustomStory() {
+      const islandId = document.getElementById('new-story-island').value;
+      const title = document.getElementById('new-story-title').value.trim();
+      const ageGroup = document.getElementById('new-story-age').value;
+      const part1Raw = document.getElementById('new-story-part1').value.trim();
+      const part2Raw = document.getElementById('new-story-part2').value.trim();
+      const tfStatement = document.getElementById('new-story-tf').value.trim() || 'ეს ამბავი საინტერესო და ჭკუის სასწავლებელია.';
+
+      if (!title || !part1Raw) {
+        showToast('გთხოვ, შეავსე მოთხრობის სათაური და ტექსტი!', '💡');
+        return;
+      }
+
+      const part1Lines = part1Raw.split('\n').filter(Boolean);
+      const part2Lines = part2Raw ? part2Raw.split('\n').filter(Boolean) : ['ასე დასრულდა ეს საინტერესო თავგადასავალი!'];
+
+      const newStory = {
+        id: 'custom-' + Date.now(),
+        title,
+        location: 'მასწავლებლის ბიბლიოთეკა',
+        difficulty: ageGroup === '6–8 წელი' ? 'მარტივი' : 'საშუალო',
+        ageGroup,
+        duration: '6 წთ',
+        coverIcon: '📘',
+        prediction: {
+          sceneDesc: `ახალი მოთხრობა „${title}“. ყურადღებით დააკვირდი სათაურს და იფიქრე, რა მოხდება ამბავში.`,
+          question: 'შენი აზრით, რაზე იქნება ეს მოთხრობა?',
+          options: [
+            'საინტერესო თავგადასავალსა და მნიშვნელოვან აღმოჩენაზე',
+            'მეგობრობასა და ერთმანეთის დახმარებაზე',
+            'ბუნებისა და სამყაროს საიდუმლოებებზე'
+          ],
+          feedback: 'მშვენიერი ვარაუდია! მოდი, წავიკითხოთ მოთხრობა.'
+        },
+        vocabulary: {},
+        part1: part1Lines,
+        midPause: {
+          question: 'შენი აზრით, როგორ გაგრძელდება ეს ამბავი?',
+          options: [
+            'მთავარი გმირი სწორ გამოსავალს იპოვის',
+            'ყველაფერი სიკეთითა და მეგობრობით დასრულდება'
+          ]
+        },
+        part2: part2Lines,
+        activities: {
+          sequencing: [
+            part1Lines[0].slice(0, 85) + (part1Lines[0].length > 85 ? '...' : ''),
+            part2Lines[0].slice(0, 85) + (part2Lines[0].length > 85 ? '...' : '')
+          ],
+          trueFalse: [
+            { statement: tfStatement, isTrue: true, hint: 'დიახ, ეს სიმართლეა!' }
+          ],
+          emotion: {
+            question: 'რა იყო ამ მოთხრობის მთავარი სათქმელი?',
+            options: [
+              { text: 'ყურადღებით წაკითხვა, სიკეთე და სწორი გადაწყვეტილების მიღება', correct: true },
+              { text: 'ტექსტში მთავარი აზრი არ არის', correct: false, hint: 'ყველა მოთხრობას აქვს მთავარი სათქმელი!' }
+            ]
+          },
+          creativePrompt: 'დაწერე, რა მოგეწონა ყველაზე მეტად ამ მოთხრობაში:'
+        }
+      };
+
+      if (!appState.customStoriesByIsland[islandId]) {
+        appState.customStoriesByIsland[islandId] = [];
+      }
+      appState.customStoriesByIsland[islandId].push(newStory);
+      saveState();
+      showToast(`მოთხრობა „${title}“ დაემატა კუნძულზე!`, '🎉');
+      render();
+    }
+
+    // =========================================================================
+    // 9. INITIALIZE APPLICATION
+    // =========================================================================
+    window.addEventListener('DOMContentLoaded', () => {
+      updateHeaderUI();
+      render();
+    });
+  </script>
+</body>
+</html>
